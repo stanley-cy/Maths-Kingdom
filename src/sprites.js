@@ -1631,10 +1631,154 @@
     return url;
   }
 
+  /**
+   * Rich 16-bit Pixel Art Vertical Biome Section (320x760) for Scrollable World Map
+   */
+  function getBiomeMapSection(regionId) {
+    const cacheKey = `_biomeMap_${regionId}`;
+    if (backdropCache[cacheKey]) return backdropCache[cacheKey];
+
+    const W = 320;
+    const H = 760;
+    const canvas = document.createElement('canvas');
+    canvas.width = W;
+    canvas.height = H;
+    const ctx = canvas.getContext('2d');
+    ctx.imageSmoothingEnabled = false;
+
+    const px = (x, y, w, h, color) => {
+      ctx.fillStyle = color;
+      ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
+    };
+
+    const drawTree = (tx, ty, dark, mid, light) => {
+      px(tx + 5, ty + 14, 6, 8, '#78350f');
+      px(tx + 1, ty + 6, 14, 9, dark);
+      px(tx + 3, ty + 2, 10, 6, mid);
+      px(tx + 5, ty, 6, 4, light);
+    };
+
+    const drawCottage = (cx, cy, roofCol) => {
+      px(cx, cy + 8, 22, 14, '#fef3c7');
+      px(cx - 2, cy + 4, 26, 6, roofCol);
+      px(cx + 2, cy, 18, 5, roofCol);
+      px(cx + 8, cy + 13, 6, 9, '#92400e');
+      px(cx + 3, cy + 12, 4, 4, '#38bdf8');
+    };
+
+    if (regionId === 'meadow') {
+      px(0, 0, W, H, '#22c55e');
+      // Grass patches & rolling hills
+      for (let y = 0; y < H; y += 38) {
+        px((y * 3) % 240, y + 6, 64, 24, '#4ade80');
+        px((y * 5 + 80) % 250, y + 18, 44, 16, '#16a34a');
+      }
+      // Sparkling brook & wooden bridge
+      px(0, 355, W, 28, '#38bdf8');
+      px(0, 362, W, 14, '#0284c7');
+      px(138, 348, 44, 42, '#b45309');
+      px(142, 352, 36, 34, '#d97706');
+      // Cottages, trees & flowers
+      drawCottage(24, 610, '#ef4444');
+      drawCottage(260, 140, '#f59e0b');
+      for (let y = 30; y < H - 40; y += 64) {
+        drawTree(18 + ((y * 7) % 35), y, '#15803d', '#16a34a', '#4ade80');
+        drawTree(268 - ((y * 3) % 35), y + 24, '#15803d', '#16a34a', '#4ade80');
+        px(60 + ((y * 11) % 200), y + 12, 4, 4, y % 128 === 30 ? '#fde047' : '#f472b6');
+      }
+    } else if (regionId === 'forest') {
+      px(0, 0, W, H, '#14532d');
+      for (let y = 0; y < H; y += 44) {
+        px((y * 4) % 230, y + 8, 70, 28, '#166534');
+        px((y * 7 + 40) % 240, y + 22, 48, 16, '#0f3d21');
+      }
+      // Glowing forest mushrooms & ancient pines
+      for (let y = 24; y < H - 30; y += 52) {
+        drawTree(14 + ((y * 5) % 28), y, '#052e16', '#15803d', '#22c55e');
+        drawTree(274 - ((y * 7) % 28), y + 16, '#052e16', '#15803d', '#22c55e');
+        px(44 + ((y * 9) % 230), y + 20, 6, 4, '#a855f7');
+        px(46 + ((y * 9) % 230), y + 24, 2, 3, '#fef3c7');
+      }
+    } else if (regionId === 'cove') {
+      px(0, 0, W, H, '#0284c7');
+      for (let y = 16; y < H; y += 28) {
+        px((y * 5) % 260, y, 24, 3, '#38bdf8');
+        px((y * 9 + 100) % 260, y + 10, 16, 2, '#bae6fd');
+      }
+      // Sandy islands & coral reefs
+      for (let y = 30; y < H; y += 110) {
+        const ix = y % 220 === 30 ? 36 : 100;
+        px(ix, y, 180, 76, '#7dd3fc');
+        px(ix + 8, y + 6, 164, 64, '#fde68a');
+        px(ix + 16, y + 12, 148, 52, '#fcd34d');
+        // Palm tree
+        px(ix + 18, y + 18, 4, 14, '#92400e');
+        px(ix + 10, y + 12, 20, 6, '#22c55e');
+      }
+    } else if (regionId === 'mountain') {
+      px(0, 0, W, H, '#44403c');
+      for (let y = 0; y < H; y += 56) {
+        px((y * 3) % 220, y + 8, 90, 34, '#57534e');
+      }
+      // Lava rivers & snowy peaks
+      px(0, 260, W, 18, '#dc2626');
+      px(0, 264, W, 10, '#f97316');
+      px(138, 252, 44, 34, '#78716c');
+      for (let y = 20; y < H - 40; y += 78) {
+        [14, 266].forEach((mx) => {
+          for (let r = 0; r < 22; r += 2) {
+            px(mx + 20 - r, y + r, r * 2, 2, r < 7 ? '#f8fafc' : '#292524');
+          }
+        });
+      }
+    } else {
+      // Citadel of Mastery
+      px(0, 0, W, H, '#1e1b4b');
+      for (let y = 0; y < H; y += 24) {
+        for (let x = (y % 48 === 0 ? 0 : 16); x < W; x += 32) {
+          px(x, y, 28, 20, '#312e81');
+        }
+      }
+      // Glowing purple carpet & torches
+      px(128, 0, 64, H, '#4c1d95');
+      px(134, 0, 52, H, '#6b21a8');
+      for (let y = 30; y < H; y += 64) {
+        px(24, y, 8, 12, '#78350f');
+        px(24, y - 6, 8, 6, '#facc15');
+        px(288, y, 8, 12, '#78350f');
+        px(288, y - 6, 8, 6, '#facc15');
+      }
+    }
+
+    // Winding Pixel Cobble Road down the center (50 nodes zig-zagging bottom-to-top)
+    ctx.strokeStyle = '#78350f';
+    ctx.lineWidth = 22;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+    for (let i = 0; i < 50; i++) {
+      const y = H - 30 - (i / 49) * (H - 70);
+      const x = 160 + Math.sin(i * 0.72) * 86;
+      if (i === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+
+    ctx.strokeStyle = '#fbbf24';
+    ctx.lineWidth = 14;
+    ctx.setLineDash([8, 6]);
+    ctx.stroke();
+
+    const url = canvas.toDataURL('image/png');
+    backdropCache[cacheKey] = url;
+    return url;
+  }
+
   MathRPG.Sprites = {
     getSpriteDataUrl,
     getRegionBackdrop,
     getWorldMapBackdrop,
+    getBiomeMapSection,
     registerVariant,
   };
 })(window);

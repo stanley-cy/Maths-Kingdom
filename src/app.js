@@ -172,65 +172,125 @@
   }
 
   function renderMap() {
+    const jumpBar = $('region-jump-bar');
+    jumpBar.innerHTML = '';
+
     const board = $('world-map-board');
-    board.style.backgroundImage = `url(${Sprites.getWorldMapBackdrop()})`;
     board.innerHTML = '';
 
-    const activeRegion = Data.REGIONS.find((r) => r.id === selectedMapStage.regionId) || Data.REGIONS[0];
-
-    // Render 5 Region Boss Landmarks
-    Data.REGIONS.forEach((region) => {
-      const clearedCount = region.stages.filter((s) => (save.clearedStages[s.id] || 0) > 0).length;
-      const isRegSelected = region.id === activeRegion.id;
-
-      const lbl = document.createElement('div');
-      lbl.className = 'map-region-label';
-      lbl.style.left = `${Math.max(4, region.mapX - 10)}%`;
-      lbl.style.top = `${Math.min(88, region.mapY + 12)}%`;
-      lbl.textContent = `${region.name} (${clearedCount}/50)`;
-      board.appendChild(lbl);
-
-      const node = document.createElement('button');
-      node.className = `map-node boss-node ${clearedCount === 50 ? 'cleared' : ''} ${isRegSelected ? 'selected' : ''}`;
-      node.style.left = `${region.mapX}%`;
-      node.style.top = `${region.mapY}%`;
-      node.title = `${region.name} (${region.gradeLabel})`;
-      node.innerHTML = `<img class="pixel-sprite map-boss-sprite" src="${Sprites.getSpriteDataUrl(region.bossSprite, 3)}" alt="${region.name}" />`;
-      node.addEventListener('click', () => {
-        SFX.click();
-        const nextSt = getNextUnlockedStage(region);
-        selectedMapStage = { regionId: region.id, stageId: nextSt.id };
-        renderMap();
-      });
-      board.appendChild(node);
-
-      if (isRegSelected) {
-        const leadId = save.squad[0] || 'flame_pup';
-        const leadOwned = save.roster[leadId];
-        const evolved = leadOwned ? leadOwned.stars >= 3 : false;
-        const heroPin = document.createElement('img');
-        heroPin.className = 'pixel-sprite map-hero-pin';
-        heroPin.src = Sprites.getSpriteDataUrl(leadId, 4, evolved);
-        heroPin.style.left = `${region.mapX}%`;
-        heroPin.style.top = `${region.mapY}%`;
-        board.appendChild(heroPin);
-      }
-    });
-
-    // Endless Math Tower Landmark directly on Map
-    const towerBtn = document.createElement('button');
-    towerBtn.className = 'tower-map-node';
-    towerBtn.style.left = '51%';
-    towerBtn.style.top = '26%';
-    towerBtn.innerHTML = `🗼 Tower<br/><small>Best: ${save.towerBestFloor || 0}</small>`;
-    towerBtn.addEventListener('click', () => {
+    // Endless Math Tower Banner at top of scrollable world
+    const towerBanner = document.createElement('div');
+    towerBanner.className = 'tower-scroll-banner';
+    towerBanner.innerHTML = `
+      <div>
+        <strong>🗼 Endless Math Tower</strong>
+        <span style="margin-left:8px;">Best Floor: ${save.towerBestFloor || 0}</span>
+      </div>
+      <button id="btn-map-tower" class="pixel-btn btn-gold btn-small">Climb!</button>
+    `;
+    towerBanner.querySelector('#btn-map-tower').addEventListener('click', () => {
       SFX.click();
       startTowerBattle(1);
     });
-    board.appendChild(towerBtn);
+    board.appendChild(towerBanner);
+
+    // Quick Region Jump Pills
+    Data.REGIONS.forEach((reg) => {
+      const pill = document.createElement('button');
+      pill.className = `pixel-btn btn-small ${selectedMapStage.regionId === reg.id ? 'active' : ''}`;
+      pill.textContent = reg.name.split(' ')[0];
+      pill.addEventListener('click', () => {
+        SFX.click();
+        const nextSt = getNextUnlockedStage(reg);
+        selectedMapStage = { regionId: reg.id, stageId: nextSt.id };
+        renderMap();
+      });
+      jumpBar.appendChild(pill);
+    });
+
+    // Render all 5 Biome Sections from Citadel (top) down to Meadow (bottom)
+    let activeNodeEl = null;
+    const regionsTopDown = Data.REGIONS.slice().reverse();
+    const SECTION_H = 1150; // Spacious vertical spacing for 50 readable stage nodes per biome
+
+    regionsTopDown.forEach((region) => {
+      const clearedCount = region.stages.filter((s) => (save.clearedStages[s.id] || 0) > 0).length;
+      const section = document.createElement('div');
+      section.id = `biome_${region.id}`;
+      section.className = 'biome-section';
+      section.style.height = `${SECTION_H}px`;
+      section.style.backgroundImage = `url(${Sprites.getBiomeMapSection(region.id)})`;
+
+      // Region Banner Header
+      const header = document.createElement('div');
+      header.className = 'biome-header';
+      header.innerHTML = `<span>${region.name} (${region.gradeLabel})</span><span>${clearedCount}/50 ★</span>`;
+      section.appendChild(header);
+
+      // Lay out all 50 stages along the winding pixel road (bottom-to-top)
+      region.stages.forEach((st, idx) => {
+        const unlocked = isStageUnlocked(region, idx);
+        const stars = save.clearedStages[st.id] || 0;
+        const isSelected = selectedMapStage.stageId === st.id;
+
+        const yPx = SECTION_H - 46 - (idx / 49) * (SECTION_H - 110);
+        const xPct = 50 + Math.sin(idx * 0.72) * 27;
+
+        const node = document.createElement('button');
+        node.className = `scroll-stage-node ${stars > 0 ? 'cleared' : ''} ${st.isBoss ? 'boss-node' : ''} ${isSelected ? 'selected' : ''} ${unlocked ? '' : 'locked'}`;
+        node.style.left = `${xPct}%`;
+        node.style.top = `${yPx}px`;
+        node.disabled = !unlocked;
+        node.title = `${region.name} — ${st.name}`;
+
+        if (!unlocked) {
+          node.innerHTML = `<span class="node-num">🔒</span>`;
+        } else if (st.isBoss && st.bossSprite) {
+          node.innerHTML = `
+            <img class="pixel-sprite map-boss-sprite" src="${Sprites.getSpriteDataUrl(st.bossSprite, 3)}" alt="Boss" />
+            <span class="scroll-node-stars">${stars > 0 ? '★'.repeat(stars) : `Boss ${idx + 1}`}</span>
+          `;
+        } else {
+          node.innerHTML = `
+            <span class="node-num">${idx + 1}</span>
+            <span class="scroll-node-stars">${stars > 0 ? '★'.repeat(stars) : ''}</span>
+          `;
+        }
+
+        if (unlocked) {
+          node.addEventListener('click', () => {
+            SFX.click();
+            if (isSelected) {
+              if (st.isBoss && st.bossBanter) showBossBanter(region, st);
+              else startBattle(region, st.id);
+            } else {
+              selectedMapStage = { regionId: region.id, stageId: st.id };
+              renderMap();
+            }
+          });
+        }
+
+        section.appendChild(node);
+
+        if (isSelected) {
+          activeNodeEl = node;
+          const leadId = save.squad[0] || 'flame_pup';
+          const leadOwned = save.roster[leadId];
+          const evolved = leadOwned ? leadOwned.stars >= 3 : false;
+          const heroPin = document.createElement('img');
+          heroPin.className = 'pixel-sprite map-hero-pin';
+          heroPin.src = Sprites.getSpriteDataUrl(leadId, 4, evolved);
+          heroPin.style.left = `${xPct}%`;
+          heroPin.style.top = `${yPx}px`;
+          section.appendChild(heroPin);
+        }
+      });
+
+      board.appendChild(section);
+    });
 
     // Clean Single Stage Action Bar below Map
-    const region = activeRegion;
+    const region = Data.REGIONS.find((r) => r.id === selectedMapStage.regionId) || Data.REGIONS[0];
     let stageIdx = region.stages.findIndex((s) => s.id === selectedMapStage.stageId);
     if (stageIdx < 0 || !isStageUnlocked(region, stageIdx)) {
       const nextSt = getNextUnlockedStage(region);
@@ -247,15 +307,8 @@
         <h3>${region.name} — ${stage.name}</h3>
         <div class="muted">${region.gradeLabel} • ${starText} • ${stage.rewards.gold}● ${stage.rewards.gems}◆ ${stage.rewards.xpCandy}★</div>
       </div>
-      <div class="critter-actions">
-        <button id="btn-open-picker" class="pixel-btn btn-small">Stages (1–50)</button>
-        <button id="btn-enter-stage" class="pixel-btn btn-primary btn-large">⚔️ Battle!</button>
-      </div>
+      <button id="btn-enter-stage" class="pixel-btn btn-primary btn-large">⚔️ Battle!</button>
     `;
-    $('btn-open-picker').addEventListener('click', () => {
-      SFX.click();
-      openStagePicker(region);
-    });
     $('btn-enter-stage').addEventListener('click', () => {
       SFX.click();
       if (stage.isBoss && stage.bossBanter) {
@@ -264,6 +317,13 @@
         startBattle(region, stage.id);
       }
     });
+
+    // Auto-scroll smoothly to current selected stage
+    if (activeNodeEl) {
+      setTimeout(() => {
+        activeNodeEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }, 30);
+    }
   }
 
   function openStagePicker(region) {
