@@ -101,6 +101,7 @@
     ];
     const rarityOrder = ['Common', 'Rare', 'Epic', 'Legendary', 'Mythic'];
 
+    let variantIdx = 0;
     themes.forEach((t) => {
       baseIds.forEach((bId) => {
         const base = CRITTERS[bId];
@@ -122,7 +123,7 @@
           cooldown: base.cooldown,
         };
         if (global.MathRPG.Sprites && global.MathRPG.Sprites.registerVariant) {
-          global.MathRPG.Sprites.registerVariant(newId, bId, t.key);
+          global.MathRPG.Sprites.registerVariant(newId, bId, t.key, variantIdx++);
         }
       });
     });
@@ -217,9 +218,15 @@
     bat_shadow: { id: 'bat_shadow', name: 'Swoop', element: 'star', hp: 96, atk: 18 },
     lava_imp: { id: 'lava_imp', name: 'Pyro Imp', element: 'fire', hp: 112, atk: 21 },
     ice_wisp: { id: 'ice_wisp', name: 'Frost Wisp', element: 'water', hp: 108, atk: 20 },
-    boss_golem: { id: 'boss_golem', name: 'King Calculor', element: 'nature', hp: 185, atk: 22, isBoss: true, bossShield: 2 },
-    boss_kraken: { id: 'boss_kraken', name: 'Frac-Kraken', element: 'water', hp: 230, atk: 26, isBoss: true, bossShield: 2 },
-    boss_overlord: { id: 'boss_overlord', name: 'Lord Algebra', element: 'star', hp: 300, atk: 30, isBoss: true, bossShield: 3 },
+    skeleton_knight: { id: 'skeleton_knight', name: 'Bone Knight', element: 'star', hp: 104, atk: 19 },
+    venom_spider: { id: 'venom_spider', name: 'Venomfang', element: 'nature', hp: 98, atk: 19 },
+    thunder_harpy: { id: 'thunder_harpy', name: 'Storm Harpy', element: 'star', hp: 110, atk: 22 },
+    magma_wyrm: { id: 'magma_wyrm', name: 'Magma Wyrm', element: 'fire', hp: 126, atk: 24 },
+    boss_golem: { id: 'boss_golem', name: 'King Calculor', element: 'nature', hp: 195, atk: 23, isBoss: true, bossShield: 2 },
+    boss_treant: { id: 'boss_treant', name: 'Elder Thornbark', element: 'nature', hp: 215, atk: 25, isBoss: true, bossShield: 2 },
+    boss_kraken: { id: 'boss_kraken', name: 'Frac-Kraken', element: 'water', hp: 245, atk: 27, isBoss: true, bossShield: 2 },
+    boss_titan: { id: 'boss_titan', name: 'Magma Titan', element: 'fire', hp: 275, atk: 29, isBoss: true, bossShield: 3 },
+    boss_overlord: { id: 'boss_overlord', name: 'Lord Algebra', element: 'star', hp: 320, atk: 32, isBoss: true, bossShield: 3 },
   };
 
   // 250 Stages (50 slow-paced progressive stages per region)
@@ -302,14 +309,14 @@
       gradeLabel: 'Grades 2–3',
       mapX: 22,
       mapY: 28,
-      bossSprite: 'boss_golem',
+      bossSprite: 'boss_treant',
       stages: buildRegionStages({
         id: 'forest',
-        pool: ['acorn_gob', 'bat_shadow', 'crab_pinch'],
-        miniBossId: 'bat_shadow',
-        bossId: 'boss_golem',
-        bossTitle: 'Forest Guardian',
-        bossBanter: 'Let us see if 50 forest stages sharpened your times tables!',
+        pool: ['acorn_gob', 'venom_spider', 'bat_shadow'],
+        miniBossId: 'venom_spider',
+        bossId: 'boss_treant',
+        bossTitle: 'Elder Thornbark',
+        bossBanter: 'Grrr! Let us see if your times tables can chop through my ancient bark!',
         baseGold: 55,
         baseGems: 25,
         arcs: [
@@ -362,14 +369,14 @@
       gradeLabel: 'Grades 4–5',
       mapX: 80,
       mapY: 49,
-      bossSprite: 'boss_golem',
+      bossSprite: 'boss_titan',
       stages: buildRegionStages({
         id: 'mountain',
-        pool: ['ice_wisp', 'lava_imp', 'bat_shadow'],
-        miniBossId: 'lava_imp',
-        bossId: 'boss_golem',
-        bossTitle: 'Summit Sentinel',
-        bossBanter: 'You climbed all 50 mountain trails! Measure your strength against my shield!',
+        pool: ['ice_wisp', 'thunder_harpy', 'magma_wyrm', 'skeleton_knight'],
+        miniBossId: 'magma_wyrm',
+        bossId: 'boss_titan',
+        bossTitle: 'Magma Titan',
+        bossBanter: 'ROAR! You climbed all 50 mountain trails! Face my volcanic fury!',
         baseGold: 105,
         baseGems: 40,
         arcs: [

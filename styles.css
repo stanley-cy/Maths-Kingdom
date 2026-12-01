@@ -567,8 +567,9 @@ body {
 }
 
 .dq-enemy-card.is-boss .dq-enemy-sprite {
-  width: 112px;
-  height: 112px;
+  width: 136px;
+  height: 136px;
+  filter: drop-shadow(0 8px 0 rgba(0, 0, 0, 0.65)) drop-shadow(0 0 10px rgba(244, 63, 94, 0.45));
 }
 
 .dq-enemy-card.dq-lunge-forward .dq-enemy-sprite {
@@ -1049,7 +1050,7 @@ body {
   .dq-enemy-row { min-height: 0; gap: 10px; flex: 1; align-items: center; }
   .dq-enemy-card { padding: 4px 6px; }
   .dq-enemy-sprite { width: 62px; height: 62px; }
-  .dq-enemy-card.is-boss .dq-enemy-sprite { width: 76px; height: 76px; }
+  .dq-enemy-card.is-boss .dq-enemy-sprite { width: 96px; height: 96px; }
   .dq-enemy-hud { min-width: 105px; padding: 3px 5px; }
   .dq-party-row { grid-template-columns: repeat(3, 1fr); gap: 4px; }
   .dq-party-card { flex-direction: column; text-align: center; padding: 4px; gap: 2px; }

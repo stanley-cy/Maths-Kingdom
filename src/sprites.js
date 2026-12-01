@@ -38,8 +38,14 @@
     lava_imp: { '.': null, K: '#240b0b', R: '#ef4444', D: '#991b1b', O: '#fb923c', Y: '#fde047', W: '#ffffff' },
     ice_wisp: { '.': null, K: '#0c1c2e', C: '#a5f3fc', B: '#38bdf8', D: '#0369a1', W: '#ffffff' },
     boss_golem: { '.': null, K: '#1c1917', S: '#78716c', D: '#44403c', L: '#a8a29e', Y: '#facc15', G: '#22c55e', R: '#ef4444' },
-    boss_kraken: { '.': null, K: '#18102b', P: '#ec4899', D: '#9d174d', L: '#f9a8d4', Y: '#fde047', W: '#ffffff' },
-    boss_overlord: { '.': null, K: '#0f071c', P: '#9333ea', D: '#581c87', Y: '#facc15', R: '#ef4444', W: '#ffffff' },
+    boss_treant: { '.': null, K: '#140c06', B: '#78350f', D: '#451a03', G: '#16a34a', L: '#4ade80', Y: '#facc15', R: '#f97316', W: '#ffffff' },
+    boss_kraken: { '.': null, K: '#18102b', P: '#ec4899', D: '#9d174d', L: '#f9a8d4', Y: '#fde047', W: '#ffffff', R: '#ef4444' },
+    boss_titan: { '.': null, K: '#1c0a06', S: '#44403c', D: '#292524', O: '#f97316', R: '#dc2626', Y: '#fde047', W: '#ffffff' },
+    boss_overlord: { '.': null, K: '#0f071c', P: '#9333ea', D: '#581c87', Y: '#facc15', R: '#ef4444', W: '#ffffff', L: '#c084fc' },
+    skeleton_knight: { '.': null, K: '#111827', W: '#f8fafc', L: '#cbd5e1', S: '#64748b', R: '#ef4444', Y: '#facc15' },
+    venom_spider: { '.': null, K: '#140c1c', P: '#7e22ce', D: '#4c1d95', G: '#84cc16', R: '#f43f5e', W: '#ffffff' },
+    thunder_harpy: { '.': null, K: '#1c1608', Y: '#facc15', O: '#f59e0b', B: '#38bdf8', L: '#fef08a', R: '#ef4444', W: '#ffffff' },
+    magma_wyrm: { '.': null, K: '#240b06', R: '#dc2626', D: '#7f1d1d', O: '#f97316', Y: '#fde047', W: '#ffffff' },
 
     // Pixel Items
     item_candy: { '.': null, K: '#1f1024', P: '#f472b6', L: '#fbcfe8', Y: '#fde047', W: '#ffffff' },
@@ -439,41 +445,356 @@
       '................',
       '................',
     ],
-    boss_golem: [
-      '....KKKKKKKK....',
-      '...KYYYYYYYYK...',
-      '...KYGYKYYGYK...',
-      '..KKKKKKKKKKKK..',
-      '.KLLLLLLLLLLLLK.',
-      '.KLSSSSSSSSSSLK.',
-      '.KSRRKSSSSKRRSL.',
-      '.KSSSKSSSSKSSSK.',
-      'KKSSSSDDDDSSSSKK',
-      'KSSSDDDDDDDDSSSK',
-      'KSSSDGGGGGGDSSSK',
-      'KDDKSDDDDDDSKDDK',
-      '.KK.KSSSSSSK.KK.',
-      '....KDD..DDK....',
-      '...KKKK..KKKK...',
+    // 8 New Distinct 16x16 Critter Silhouettes
+    crit_penguin: [
+      '.....KKKKKK.....',
+      '....KOOOOOOK....',
+      '...KOOWKKWOOK...',
+      '...KOOYYYYOOK...',
+      '..KOOOWWWWOOOK..',
+      '.KDOOWWWWWWOODK.',
+      '.KDOOWWWWWWOODK.',
+      '.KDOOWWWWWWOODK.',
+      '..KKOWWWWWWORK..',
+      '....KOOOOOOK....',
+      '....KYK..KYK....',
+      '...KYYK..KYYK...',
+      '................',
+      '................',
+      '................',
+      '................',
+    ],
+    crit_frog: [
+      '..KKK......KKK..',
+      '.KOWOK....KOWOK.',
+      '.KOGOKKKKKKOGOK.',
+      '..KOOOOOOOOOOK..',
+      '.KOOORRRRRROOOK.',
+      'KOOOOKKKKKKOOOOK',
+      'KOOLLLLLLLLLLOOK',
+      '.KOOLLLLLLLLLOOK',
+      '.KDDKOOOOOOKDDK.',
+      'KDDK.KOOOOOK.KDD',
+      'KKK..KDD.DDK..KK',
+      '.....KKK.KKK....',
+      '................',
+      '................',
+      '................',
       '................',
     ],
-    boss_kraken: [
+    crit_unicorn: [
+      '.......KYK......',
+      '......KYYK......',
+      '...KKKYYYYKK....',
+      '..KLLLLLLLLLK...',
+      '.KLOWKLLLLLLLK..',
+      '.KLLLLLLLLLLLK..',
+      '..KKKLLLLLLLLK..',
+      '....KOOOOOOLLK..',
+      '...KOOOOOOOOOK..',
+      '...KOOOOOOKDDK..',
+      '....KO..OK......',
+      '....KO..OK......',
+      '....KK..KK......',
+      '................',
+      '................',
+      '................',
+    ],
+    crit_beetle: [
+      '..KK........KK..',
+      '...KK.KKKK.KK...',
+      '...KKOOOOOOKK...',
+      '..KOOOOOOOOOOK..',
+      '..KOWKOOOOKWOK..',
+      '.KDDDDDDDDDDDDK.',
+      '.KDOYOOOOOOYODK.',
+      '.KDOOOOOOOOODDK.',
+      '.KDDDDDDDDDDDDK.',
+      'KDK.KDDDDDDK.KDK',
+      '.K..KDK..KDK..K.',
+      '....KK....KK....',
+      '................',
+      '................',
+      '................',
+      '................',
+    ],
+    crit_bunny: [
+      '...KK......KK...',
+      '...KLK....KLK...',
+      '...KLK....KLK...',
+      '...KOK....KOK...',
+      '..KOOOKKKKOOOK..',
+      '..KOOWKOOOWKOK..',
+      '..KOOOPKKPOOK...',
+      '...KOOLLLLOOOK..',
+      '..KOOLLLLLLLOOK.',
+      '..KOOOOOOOOOOOK.',
+      '...KKOOOOOOKK...',
+      '....KO....OK....',
+      '...KKK....KKK...',
+      '................',
+      '................',
+      '................',
+    ],
+    crit_griffin: [
+      '..KK........KK..',
+      '.KYYK......KYYK.',
+      '..KYYKKKKKKYYK..',
+      '.KYYYYWKKWYYYYK.',
+      '.KYYYYKYYKYYYYK.',
+      'KLLKKYYYYYYKKLLK',
+      'KLLLKOOOOOOKLLLK',
+      '.KKKOOOOOOOOOKKK',
+      '...KOOOOOOOOOK..',
+      '....KOO..OOK....',
+      '....KYK..KYK....',
+      '...KKK....KKK...',
+      '................',
+      '................',
+      '................',
+      '................',
+    ],
+    crit_octopus: [
       '....KKKKKKKK....',
-      '...KYYYYYYYYK...',
+      '..KKOOOOOOOOOK..',
+      '.KOOLLLLLLLLLOOK',
+      '.KOOOOOOOOOOOOOK',
+      '.KOOWKOOOOOKWOOK',
+      '.KOOOOOOOOOOOOOK',
+      '..KKOOOOOOOOOKK.',
+      '..KOKOKKKKOKOK..',
+      '.KOK.KOKKOK.KOK.',
+      '.KK..KK..KK..KK.',
+      '................',
+      '................',
+      '................',
+      '................',
+      '................',
+      '................',
+    ],
+    crit_ghost: [
+      '.....KKKKKK.....',
+      '...KKLLLLLLKK...',
+      '..KLLLLLLLLLLK..',
+      '.KLLWKKLLKKWLLK.',
+      '.KLLRKKLLKKRLLK.',
+      '.KLLLLLLLLLLLLK.',
+      '.KLLLLPPPPPLLLK.',
+      '.KLLLLLLLLLLLLK.',
+      '.KLLKKKKKKKKLLK.',
+      '.KLK.KLLK.KLK...',
+      '.KK...KK...KK...',
+      '................',
+      '................',
+      '................',
+      '................',
+      '................',
+    ],
+
+    // 4 New Fierce 16x16 Monsters
+    skeleton_knight: [
+      '....KKKKKKKK....',
+      '...KWWWWWWWWK...',
+      '..KWWKRKKRKWWK..',
+      '..KWWWWWWWWWWK..',
+      '...KKWKKKKWKK...',
+      '..KSSSSSSSSSSK..',
+      '.KSSYYYYYYYYSSK.',
+      'KSSKSSSSSSSSKSSK',
+      'KWK.KSSSSSSK.KWK',
+      '.K..KSS..SSK..K.',
+      '....KWW..WWK....',
+      '...KKKK..KKKK...',
+      '................',
+      '................',
+      '................',
+      '................',
+    ],
+    venom_spider: [
+      '....KKKKKKKK....',
       '..KKPPPPPPPPKK..',
-      '.KPPPLLLLLLPPPK.',
-      '.KPPPPPPPPPPPPK.',
-      '.KPPWWKPPKWWPPK.',
-      '.KPPWKKPPKKWPPK.',
-      '.KPPPPPPPPPPPPK.',
-      '..KPPDDDDDDPPK..',
-      '.KPPKPPKKPPKPPK.',
-      'KPPK.KPKKPK.KPPK',
-      'KDK..KDK.KDK..KK',
-      '.KK..KK...KK....',
+      '.KPPGGGGGGGGPPK.',
+      '.KPGGRKPPKRGGPK.',
+      'KKPPPPPPPPPPPPKK',
+      'KPKKPPDDDDPPKKPK',
+      'KP.KDDDDDDDDK.PK',
+      'K..KDK.KK.KDK..K',
+      '...KK......KK...',
+      '..KK........KK..',
       '................',
       '................',
       '................',
+      '................',
+      '................',
+      '................',
+    ],
+    thunder_harpy: [
+      '..KK........KK..',
+      '.KYYK.KKKK.KYYK.',
+      'KLLKKYYYYYYKKLLK',
+      'KLLKYRKYYKRYKLLK',
+      '.KK.KYYYYYYK.KK.',
+      '...KYYBBBBYYK...',
+      '..KYYBBBBBBYYK..',
+      '..KYYKYYYYKYYK..',
+      '...KK.KYYK.KK...',
+      '.....KY..YK.....',
+      '....KK....KK....',
+      '................',
+      '................',
+      '................',
+      '................',
+      '................',
+    ],
+    magma_wyrm: [
+      '..KK........KK..',
+      '.KYYK......KYYK.',
+      '..KRRKKKKKKRRK..',
+      '.KRRRRRRRRRRRRK.',
+      'KDRRWKRRRRKWRRDK',
+      'KDRRRRYYYYRRRRDK',
+      '.KKRROOOOOORRRK.',
+      '..KDRROOOORRDK..',
+      '...KKRRRRRRKK...',
+      '....KROOOORK..KY',
+      '....KRYYYYRK.KOY',
+      '....KK....KK.KK.',
+      '................',
+      '................',
+      '................',
+      '................',
+    ],
+
+    // 5 Massive Fierce 24x24 Bosses
+    boss_golem: [
+      '......KKKKKKKKKKKK......',
+      '....KKYYYYYYYYYYYYKK....',
+      '....KYGYKYYYYYYKYGYK....',
+      '...KKKKKKKKKKKKKKKKKK...',
+      '..KLLLLLLLLLLLLLLLLLLK..',
+      '.KLLSSSSSSSSSSSSSSSSLLK.',
+      '.KLSSSRRKSSSSSSKRRSSSLK.',
+      '.KLSSSRRKSSSSSSKRRSSSLK.',
+      '.KLSSSSSSSSSSSSSSSSSSLK.',
+      'KKLSSSDDDDDDDDDDDDSSLKK.',
+      'KSSSDDDGGGGGGGGGGDDDSSSK',
+      'KSSSDDGGGGGGGGGGGGDDSSSK',
+      'KSSSDDDDDDDDDDDDDDDDSSSK',
+      'KDDKSSSDDDDDDDDDDSSSKDDK',
+      'KDDKSSSDDYYYYYYDDSSSKDDK',
+      '.KK.KSSSDDDDDDDDSSSK.KK.',
+      '....KSSSSSSSSSSSSSSK....',
+      '....KDDDDK....KDDDDK....',
+      '...KSSSSK......KSSSSK...',
+      '...KDDDDK......KDDDDK...',
+      '..KKKKKKK......KKKKKKK..',
+      '........................',
+      '........................',
+      '........................',
+    ],
+    boss_treant: [
+      '..KK....KKKKKKKK....KK..',
+      '.KGGK.KKGGGGGGGGKK.KGGK.',
+      'KGGGGKGGLLLLLLLLGGKGGGGK',
+      '.KKGGGGGGGGGGGGGGGGGGKK.',
+      '...KKBBBBBBBBBBBBBBKK...',
+      '..KBBBBBBBBBBBBBBBBBBK..',
+      '..KBBBRRKBBBBBBKRRBBBK..',
+      '..KBBBRRKBBBBBBKRRBBBK..',
+      '..KBBBBBBYYYYYYBBBBBBK..',
+      '.KDBBBBBKWKKKKWKBBBBBDK.',
+      'KDDKBBBBBBBBBBBBBBBBKDDK',
+      'KGGKBBBBDDDDDDDDBBBBKGGK',
+      '.KK.KBBBDDDDDDDDBBBK.KK.',
+      '....KBBBBBBBBBBBBBBK....',
+      '....KBBBDDBBBBBDDBBK....',
+      '...KBBBBK......KBBBBK...',
+      '..KDDDDK........KDDDDK..',
+      '..KKKKKK........KKKKKK..',
+      '........................',
+      '........................',
+      '........................',
+      '........................',
+      '........................',
+      '........................',
+    ],
+    boss_kraken: [
+      '......KKKKKKKKKKKK......',
+      '....KKYYYYYYYYYYYYKK....',
+      '...KKPPPPPPPPPPPPPPKK...',
+      '..KPPPPLLLLLLLLLLPPPPK..',
+      '.KPPPPPPPPPPPPPPPPPPPPK.',
+      '.KPPPWWKPPPPPPPPKWWPPPK.',
+      '.KPPPWRKPPPPPPPPKRWPPPK.',
+      '.KPPPPPPPPPPPPPPPPPPPPK.',
+      '..KPPPPPPYYYYYYPPPPPPK..',
+      '..KKPPPPPDDDDDDPPPPPKK..',
+      '.KPPKPPPPPPPPPPPPPPKPPK.',
+      'KPPK.KPPKPPKKPPKPPK.KPPK',
+      'KPK..KPPKPPKKPPKPPK..KPK',
+      'KDK..KDK.KPKKPK.KDK..KDK',
+      '.KK..KK..KDK.KD..KK..KK.',
+      '.........KK..KK.........',
+      '........................',
+      '........................',
+      '........................',
+      '........................',
+      '........................',
+      '........................',
+      '........................',
+      '........................',
+    ],
+    boss_titan: [
+      '.KK...KKKKKKKKKKKK...KK.',
+      'KYYK.KSSSSSSSSSSSSK.KYYK',
+      '.KSSKSSOOOOOOOOOOSSKSSK.',
+      '..KSSSOYYYYYYYYYYOSSSK..',
+      '..KSSSRRKSSSSSSKRRSSSK..',
+      '..KSSSRRKSSSSSSKRRSSSK..',
+      '..KSSSSSSOOOOOOSSSSSSK..',
+      'KKSSSSOOOOOOOOOOOOSSSSKK',
+      'KDDKSSOOYYYYYYYYOOSSKDDK',
+      'KDDKSSOOOOOOOOOOOOSSKDDK',
+      'KDDKSSSOOOOOOOOOOSSSKDDK',
+      '.KK.KSSSSSSSSSSSSSSK.KK.',
+      '....KSSSSK....KSSSSK....',
+      '....KOOOK......KOOOK....',
+      '...KDDDDK......KDDDDK...',
+      '..KKKKKKK......KKKKKKK..',
+      '........................',
+      '........................',
+      '........................',
+      '........................',
+      '........................',
+      '........................',
+      '........................',
+      '........................',
+    ],
+    boss_overlord: [
+      'KK....KKKKKKKKKKKK....KK',
+      'KYYKKKYYYYYYYYYYYYKKKYYK',
+      '.KKKKKKKKKKKKKKKKKKKKKK.',
+      '..KPPPPPPPPPPPPPPPPPPK..',
+      '.KDPPPWRRKKPPKKRRWPPPDK.',
+      '.KDPPPWRRKKPPKKRRWPPPDK.',
+      '.KDPPPPPPPYYYYPPPPPPPDK.',
+      '..KKPPPPPPKKKKPPPPPPKK..',
+      'KYYKPPPPYYYYYYYYPPPPKYYK',
+      'KPPKPPPPYYYYYYYYPPPPKPPK',
+      'KDPKPPPPPPPPPPPPPPPPKPDK',
+      '.KKKDDDDPPPPPPPPDDDDKKK.',
+      '...KDDDDPPPPPPPPDDDDK...',
+      '...KDDDDK......KDDDDK...',
+      '..KPPPPK........KPPPPK..',
+      '..KKKKKK........KKKKKK..',
+      '........................',
+      '........................',
+      '........................',
+      '........................',
+      '........................',
+      '........................',
+      '........................',
+      '........................',
     ],
     cloud_sheep: [
       '....KKKKKKKK....',
@@ -920,8 +1241,19 @@
     royal:   { '.': null, K: '#1c0f24', O: '#a855f7', R: '#7e22ce', L: '#f3e8ff', Y: '#facc15', G: '#c084fc', T: '#581c87', B: '#facc15', D: '#3b0764', P: '#f472b6', C: '#fde047', S: '#4c1d95', W: '#ffffff' },
   };
 
-  function registerVariant(id, baseKey, themeKey) {
-    GRID_ALIAS[id] = GRIDS[baseKey] ? baseKey : (GRID_ALIAS[baseKey] || 'slime_green');
+  const VARIANT_THEME = {};
+  const EXTRA_SILHOUETTES = [
+    'crit_penguin', 'crit_frog', 'crit_unicorn', 'crit_beetle',
+    'crit_bunny', 'crit_griffin', 'crit_octopus', 'crit_ghost',
+  ];
+
+  function registerVariant(id, baseKey, themeKey, idx = 0) {
+    // Mix in the 8 new silhouettes so variants have distinct body shapes, not just recolors!
+    const useExtra = idx % 2 === 1;
+    GRID_ALIAS[id] = useExtra
+      ? EXTRA_SILHOUETTES[idx % EXTRA_SILHOUETTES.length]
+      : (GRIDS[baseKey] ? baseKey : (GRID_ALIAS[baseKey] || 'slime_green'));
+    VARIANT_THEME[id] = themeKey;
     if (THEME_PALETTES[themeKey]) {
       PALETTES[id] = THEME_PALETTES[themeKey];
     }
@@ -933,27 +1265,27 @@
 
     const grid = GRIDS[key] || GRIDS[GRID_ALIAS[key]] || GRIDS.slime_green;
     const palette = PALETTES[key] || PALETTES.slime_green;
+    const size = grid.length;
 
     const canvas = document.createElement('canvas');
-    canvas.width = 16 * scale;
-    canvas.height = 16 * scale;
+    canvas.width = size * scale;
+    canvas.height = size * scale;
     const ctx = canvas.getContext('2d');
     ctx.imageSmoothingEnabled = false;
 
     // 3-star evolved golden pixel aura behind sprite
     if (evolved) {
       ctx.fillStyle = 'rgba(250, 204, 21, 0.35)';
-      ctx.fillRect(2 * scale, 2 * scale, 12 * scale, 12 * scale);
+      ctx.fillRect(2 * scale, 2 * scale, (size - 4) * scale, (size - 4) * scale);
       ctx.fillStyle = '#fde047';
-      // Little pixel sparkles
       ctx.fillRect(1 * scale, 3 * scale, scale, scale);
-      ctx.fillRect(14 * scale, 4 * scale, scale, scale);
-      ctx.fillRect(13 * scale, 12 * scale, scale, scale);
+      ctx.fillRect((size - 2) * scale, 4 * scale, scale, scale);
+      ctx.fillRect((size - 3) * scale, (size - 4) * scale, scale, scale);
     }
 
-    for (let y = 0; y < 16; y++) {
+    for (let y = 0; y < size; y++) {
       const row = grid[y] || '';
-      for (let x = 0; x < 16; x++) {
+      for (let x = 0; x < size; x++) {
         const ch = row[x];
         const color = palette[ch];
         if (color) {
@@ -961,6 +1293,34 @@
           ctx.fillRect(x * scale, y * scale, scale, scale);
         }
       }
+    }
+
+    // Theme-specific structural pixel accessories (horns, halo, sparks, crystals, etc.)
+    const vTheme = VARIANT_THEME[key];
+    if (vTheme === 'crimson') {
+      ctx.fillStyle = '#fde047';
+      ctx.fillRect(4 * scale, 0, scale, 2 * scale);
+      ctx.fillRect(11 * scale, 0, scale, 2 * scale);
+    } else if (vTheme === 'solar') {
+      ctx.fillStyle = '#fef08a';
+      ctx.fillRect(5 * scale, 0, 6 * scale, scale);
+    } else if (vTheme === 'crystal') {
+      ctx.fillStyle = '#67e8f9';
+      ctx.fillRect(0, 5 * scale, scale, 3 * scale);
+      ctx.fillRect(15 * scale, 5 * scale, scale, 3 * scale);
+    } else if (vTheme === 'storm') {
+      ctx.fillStyle = '#facc15';
+      ctx.fillRect(1 * scale, 2 * scale, 2 * scale, scale);
+      ctx.fillRect(13 * scale, 2 * scale, 2 * scale, scale);
+    } else if (vTheme === 'shadow') {
+      ctx.fillStyle = '#a855f7';
+      ctx.fillRect(0, 4 * scale, scale, 4 * scale);
+      ctx.fillRect(15 * scale, 4 * scale, scale, 4 * scale);
+    } else if (vTheme === 'royal') {
+      ctx.fillStyle = '#facc15';
+      ctx.fillRect(6 * scale, 0, scale, scale);
+      ctx.fillRect(8 * scale, 0, scale, scale);
+      ctx.fillRect(10 * scale, 0, scale, scale);
     }
 
     // 3-star evolved tiny pixel crown on top
