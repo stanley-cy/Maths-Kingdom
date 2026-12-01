@@ -58,10 +58,11 @@ body {
 }
 
 .pixel-btn {
-  font-family: 'Press Start 2P', monospace;
-  font-size: 10px;
-  line-height: 1.3;
-  padding: 10px 12px;
+  font-family: 'Fredoka', sans-serif;
+  font-weight: 700;
+  font-size: 14px;
+  line-height: 1.2;
+  padding: 10px 14px;
   color: #fff;
   background: #4b3f72;
   border: 3px solid var(--border-pixel);
@@ -80,8 +81,9 @@ body {
 .btn-primary { background: #16a34a; }
 .btn-gold { background: #d97706; }
 .btn-danger { background: #e11d48; }
-.btn-small { padding: 6px 10px; font-size: 9px; }
-.btn-large { padding: 13px 18px; font-size: 11px; }
+.btn-small { padding: 7px 11px; font-size: 13px; }
+.btn-large { padding: 12px 18px; font-size: 16px; }
+.btn-icon { padding: 6px 9px; font-size: 14px; min-width: 34px; }
 
 /* Top HUD */
 .top-hud {
@@ -112,12 +114,13 @@ body {
 .res-pill {
   background: var(--border-pixel);
   border: 2px solid var(--border-highlight);
-  padding: 5px 10px;
-  font-family: 'Press Start 2P', monospace;
-  font-size: 10px;
+  padding: 4px 9px;
+  font-family: 'Fredoka', sans-serif;
+  font-weight: 700;
+  font-size: 14px;
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
 }
 
 .hud-px-icon { width: 16px; height: 16px; }
@@ -125,11 +128,42 @@ body {
 .gem-dot { color: var(--accent-blue); }
 .candy-dot { color: #f472b6; }
 
-/* Navigation */
-.main-nav {
+/* Thumb-Friendly Bottom Tab Bar */
+.bottom-nav {
   display: grid;
-  grid-template-columns: repeat(6, 1fr);
+  grid-template-columns: repeat(5, 1fr);
   gap: 6px;
+  flex-shrink: 0;
+}
+
+.nav-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 7px 4px;
+  font-size: 12px;
+  position: relative;
+}
+
+.nav-ico { font-size: 18px; line-height: 1; }
+
+.nav-dot {
+  position: absolute;
+  top: 2px;
+  right: 4px;
+  background: #f43f5e;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 700;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 2px solid #000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .nav-btn.active {
@@ -934,11 +968,11 @@ body {
   border-color: #fff;
 }
 
-/* 10-Stage Region Trail */
+/* 10-Stage Region Trail & Stage Picker Modal */
 .region-stage-trail {
   display: grid;
-  grid-template-columns: repeat(10, 1fr);
-  gap: 6px;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
   align-items: center;
 }
 .trail-node {
@@ -947,18 +981,44 @@ body {
   align-items: center;
   justify-content: center;
   gap: 2px;
-  padding: 6px 2px;
+  padding: 8px 4px;
   background: var(--panel-light);
   border: 3px solid #000;
   color: #fff;
-  font-family: 'Press Start 2P', monospace;
-  font-size: 9px;
+  font-family: 'Fredoka', sans-serif;
+  font-weight: 700;
+  font-size: 14px;
   cursor: pointer;
 }
 .trail-node.cleared { background: #15803d; }
 .trail-node.boss-trail { background: #9f1239; }
 .trail-node.selected { border-color: #facc15; box-shadow: 0 0 0 2px #facc15; }
-.trail-stars { font-size: 9px; color: #fde047; }
+.trail-node.locked { opacity: 0.4; background: #1e1b4b; cursor: not-allowed; }
+.trail-stars { font-size: 11px; color: #fde047; }
+
+.tower-map-node {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  background: #d97706;
+  border: 3px solid #000;
+  color: #fff;
+  padding: 5px 9px;
+  font-weight: 700;
+  font-size: 12px;
+  box-shadow: 0 4px 0 #000;
+  cursor: pointer;
+  z-index: 3;
+}
+
+.modal-head-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+.guide-list p { margin: 8px 0; font-size: 15px; line-height: 1.4; }
+.btn-submit-lg { padding: 10px 18px; font-size: 16px; }
+.move-card-btn { font-size: 15px; padding: 12px; }
 
 @media (max-width: 720px) {
   .pixel-panel { padding: 8px 10px; }
@@ -1011,7 +1071,7 @@ body {
   .clk-hr { height: 15px; }
   .clk-min { height: 22px; }
   #math-input { width: 110px; font-size: 19px; padding: 3px; }
-  .numpad { grid-template-columns: repeat(3, 64px); gap: 4px; }
-  .num-key { padding: 8px 0; font-size: 12px; }
+  .numpad { grid-template-columns: repeat(3, 86px); gap: 6px; }
+  .num-key { padding: 11px 0; font-size: 17px; min-height: 46px; }
   .report-row { grid-template-columns: 110px 1fr 56px; }
 }

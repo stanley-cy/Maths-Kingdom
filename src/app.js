@@ -40,9 +40,26 @@
       if (!next) SFX.click();
     });
 
-    $('btn-enter-tower').addEventListener('click', () => {
+    $('btn-guide').addEventListener('click', () => {
       SFX.click();
-      startTowerBattle(1);
+      $('guide-modal').classList.remove('hidden');
+    });
+    $('btn-close-guide').addEventListener('click', () => {
+      SFX.click();
+      $('guide-modal').classList.add('hidden');
+    });
+
+    $('btn-settings').addEventListener('click', () => {
+      SFX.click();
+      switchTab('report');
+    });
+    $('btn-close-report').addEventListener('click', () => {
+      SFX.click();
+      switchTab('map');
+    });
+    $('btn-close-picker').addEventListener('click', () => {
+      SFX.click();
+      $('stage-picker-modal').classList.add('hidden');
     });
 
     $('btn-summon-one').addEventListener('click', () => handleSummon(1));
@@ -124,13 +141,35 @@
     const acc = save.stats.answered > 0
       ? Math.round((save.stats.correct / save.stats.answered) * 100)
       : 0;
+    $('hud-acc').textContent = `${acc}% Acc`;
     $('stat-acc').textContent = `${acc}%`;
     $('stat-streak').textContent = save.stats.bestStreak;
+
+    $('badge-summon').classList.toggle('hidden', save.gems < 50);
+    const hasClaimableQuest = Data.DAILY_QUESTS.some(
+      (q) => (save.daily[q.metric] || 0) >= q.goal && !save.daily.claimed[q.id]
+    );
+    $('badge-quests').classList.toggle('hidden', !hasClaimableQuest);
   }
 
-  // ==================== WORLD MAP ====================
+  // ==================== WORLD MAP & SEQUENTIAL UNLOCKING ====================
 
   let selectedMapStage = { regionId: 'meadow', stageId: 'meadow_1' };
+
+  function isStageUnlocked(region, idx) {
+    if (idx === 0) return true;
+    const prevStage = region.stages[idx - 1];
+    return (save.clearedStages[prevStage.id] || 0) > 0;
+  }
+
+  function getNextUnlockedStage(region) {
+    for (let i = 0; i < region.stages.length; i++) {
+      if (isStageUnlocked(region, i) && !(save.clearedStages[region.stages[i].id] > 0)) {
+        return region.stages[i];
+      }
+    }
+    return region.stages[region.stages.length - 1];
+  }
 
   function renderMap() {
     const board = $('world-map-board');
@@ -139,7 +178,7 @@
 
     const activeRegion = Data.REGIONS.find((r) => r.id === selectedMapStage.regionId) || Data.REGIONS[0];
 
-    // Render 5 Region Boss Landmarks on the Visual Overworld Map
+    // Render 5 Region Boss Landmarks
     Data.REGIONS.forEach((region) => {
       const clearedCount = region.stages.filter((s) => (save.clearedStages[s.id] || 0) > 0).length;
       const isRegSelected = region.id === activeRegion.id;
@@ -159,7 +198,8 @@
       node.innerHTML = `<img class="pixel-sprite map-boss-sprite" src="${Sprites.getSpriteDataUrl(region.bossSprite, 3)}" alt="${region.name}" />`;
       node.addEventListener('click', () => {
         SFX.click();
-        selectedMapStage = { regionId: region.id, stageId: region.stages[0].id };
+        const nextSt = getNextUnlockedStage(region);
+        selectedMapStage = { regionId: region.id, stageId: nextSt.id };
         renderMap();
       });
       board.appendChild(node);
@@ -177,62 +217,45 @@
       }
     });
 
-    // Determine active chapter (0..4 for stages 1-10 .. 41-50)
-    const selIdx = Math.max(0, activeRegion.stages.findIndex((s) => s.id === selectedMapStage.stageId));
-    const chapterIdx = Math.floor(selIdx / 10);
-
-    const chapBar = $('chapter-tabs');
-    chapBar.innerHTML = '';
-    for (let c = 0; c < 5; c++) {
-      const startNum = c * 10 + 1;
-      const endNum = c * 10 + 10;
-      const btn = document.createElement('button');
-      btn.className = `pixel-btn btn-small ${c === chapterIdx ? 'active' : ''}`;
-      btn.textContent = `Stages ${startNum}–${endNum}`;
-      btn.addEventListener('click', () => {
-        SFX.click();
-        selectedMapStage = { regionId: activeRegion.id, stageId: activeRegion.stages[c * 10].id };
-        renderMap();
-      });
-      chapBar.appendChild(btn);
-    }
-
-    // Render 10-Stage Trail for Active Chapter
-    const trail = $('region-stage-trail');
-    trail.innerHTML = '';
-    const slice = activeRegion.stages.slice(chapterIdx * 10, chapterIdx * 10 + 10);
-    slice.forEach((st, offset) => {
-      const stageNum = chapterIdx * 10 + offset + 1;
-      const stars = save.clearedStages[st.id] || 0;
-      const isSelected = selectedMapStage.stageId === st.id;
-      const btn = document.createElement('button');
-      btn.className = `trail-node ${stars > 0 ? 'cleared' : ''} ${st.isBoss ? 'boss-trail' : ''} ${isSelected ? 'selected' : ''}`;
-      btn.innerHTML = `
-        <span>${st.isBoss ? '👑' : stageNum}</span>
-        <span class="trail-stars">${stars > 0 ? '★'.repeat(stars) : '☆☆☆'}</span>
-      `;
-      btn.addEventListener('click', () => {
-        SFX.click();
-        selectedMapStage = { regionId: activeRegion.id, stageId: st.id };
-        renderMap();
-      });
-      trail.appendChild(btn);
+    // Endless Math Tower Landmark directly on Map
+    const towerBtn = document.createElement('button');
+    towerBtn.className = 'tower-map-node';
+    towerBtn.style.left = '51%';
+    towerBtn.style.top = '26%';
+    towerBtn.innerHTML = `🗼 Tower<br/><small>Best: ${save.towerBestFloor || 0}</small>`;
+    towerBtn.addEventListener('click', () => {
+      SFX.click();
+      startTowerBattle(1);
     });
+    board.appendChild(towerBtn);
 
-    // Update Selected Stage Info Bar
+    // Clean Single Stage Action Bar below Map
     const region = activeRegion;
-    const stage = region.stages.find((s) => s.id === selectedMapStage.stageId) || region.stages[0];
+    let stageIdx = region.stages.findIndex((s) => s.id === selectedMapStage.stageId);
+    if (stageIdx < 0 || !isStageUnlocked(region, stageIdx)) {
+      const nextSt = getNextUnlockedStage(region);
+      stageIdx = region.stages.indexOf(nextSt);
+      selectedMapStage.stageId = nextSt.id;
+    }
+    const stage = region.stages[stageIdx];
     const stars = save.clearedStages[stage.id] || 0;
-    const starText = stars > 0 ? '★'.repeat(stars) + '☆'.repeat(3 - stars) : 'Not cleared yet';
+    const starText = stars > 0 ? '★'.repeat(stars) + '☆'.repeat(3 - stars) : 'New Stage!';
 
     const bar = $('selected-stage-bar');
     bar.innerHTML = `
       <div class="selected-stage-info">
         <h3>${region.name} — ${stage.name}</h3>
-        <div class="muted">${region.gradeLabel} • ${starText} • Rewards: ${stage.rewards.gold}● ${stage.rewards.gems}◆ ${stage.rewards.xpCandy}★</div>
+        <div class="muted">${region.gradeLabel} • ${starText} • ${stage.rewards.gold}● ${stage.rewards.gems}◆ ${stage.rewards.xpCandy}★</div>
       </div>
-      <button id="btn-enter-stage" class="pixel-btn btn-primary btn-large">⚔️ Enter Battle!</button>
+      <div class="critter-actions">
+        <button id="btn-open-picker" class="pixel-btn btn-small">Stages (1–50)</button>
+        <button id="btn-enter-stage" class="pixel-btn btn-primary btn-large">⚔️ Battle!</button>
+      </div>
     `;
+    $('btn-open-picker').addEventListener('click', () => {
+      SFX.click();
+      openStagePicker(region);
+    });
     $('btn-enter-stage').addEventListener('click', () => {
       SFX.click();
       if (stage.isBoss && stage.bossBanter) {
@@ -241,8 +264,58 @@
         startBattle(region, stage.id);
       }
     });
+  }
 
-    $('tower-best-floor').textContent = save.towerBestFloor || 0;
+  function openStagePicker(region) {
+    $('picker-region-title').textContent = `${region.name} (${region.gradeLabel})`;
+    const selIdx = Math.max(0, region.stages.findIndex((s) => s.id === selectedMapStage.stageId));
+    let chapterIdx = Math.floor(selIdx / 10);
+
+    function renderPickerBody() {
+      const chapBar = $('chapter-tabs');
+      chapBar.innerHTML = '';
+      for (let c = 0; c < 5; c++) {
+        const btn = document.createElement('button');
+        btn.className = `pixel-btn btn-small ${c === chapterIdx ? 'active' : ''}`;
+        btn.textContent = `${c * 10 + 1}–${c * 10 + 10}`;
+        btn.addEventListener('click', () => {
+          SFX.click();
+          chapterIdx = c;
+          renderPickerBody();
+        });
+        chapBar.appendChild(btn);
+      }
+
+      const trail = $('region-stage-trail');
+      trail.innerHTML = '';
+      const slice = region.stages.slice(chapterIdx * 10, chapterIdx * 10 + 10);
+      slice.forEach((st, offset) => {
+        const globalIdx = chapterIdx * 10 + offset;
+        const unlocked = isStageUnlocked(region, globalIdx);
+        const stars = save.clearedStages[st.id] || 0;
+        const isSelected = selectedMapStage.stageId === st.id;
+
+        const btn = document.createElement('button');
+        btn.className = `trail-node ${stars > 0 ? 'cleared' : ''} ${st.isBoss ? 'boss-trail' : ''} ${isSelected ? 'selected' : ''} ${unlocked ? '' : 'locked'}`;
+        btn.disabled = !unlocked;
+        btn.innerHTML = `
+          <span>${!unlocked ? '🔒' : st.isBoss ? '👑' : globalIdx + 1}</span>
+          <span class="trail-stars">${!unlocked ? 'Locked' : stars > 0 ? '★'.repeat(stars) : 'Play'}</span>
+        `;
+        if (unlocked) {
+          btn.addEventListener('click', () => {
+            SFX.click();
+            selectedMapStage = { regionId: region.id, stageId: st.id };
+            $('stage-picker-modal').classList.add('hidden');
+            renderMap();
+          });
+        }
+        trail.appendChild(btn);
+      });
+    }
+
+    renderPickerBody();
+    $('stage-picker-modal').classList.remove('hidden');
   }
 
   function showBossBanter(region, stage) {
@@ -919,7 +992,7 @@
                 <span>${u.hp}/${u.maxHp}${u.shield > 0 ? ` (+${u.shield})` : ''}</span>
               </div>
               <div class="hp-bar-track"><div class="hp-bar-fill" style="width:${pct}%"></div></div>
-              <div class="unit-sub">${Data.ELEMENTS[u.element].label} • ${u.cd > 0 ? `CD: ${u.cd}` : 'Skill Ready!'}</div>
+              <div class="unit-sub">${Data.ELEMENTS[u.element].label} • ${u.cd > 0 ? `${u.cd}t wait` : 'Skill Ready!'}</div>
             </div>
           </div>
         `;
@@ -932,7 +1005,7 @@
         const pct = Math.max(0, Math.round((u.hp / u.maxHp) * 100));
         const targeted = idx === battle.targetIdx && u.hp > 0;
         const intentBadge = u.hp > 0 ? `<span class="intent-pill">${u.intent.label}</span>` : '';
-        const shieldBadge = u.mathShield > 0 && u.hp > 0 ? `<span class="boss-shield-pill">🛡️ ${u.mathShield}</span>` : '';
+        const shieldBadge = u.mathShield > 0 && u.hp > 0 ? `<span class="boss-shield-pill">${u.mathShield}-Hit Shield</span>` : '';
         return `
           <div id="${u.uid}" class="dq-enemy-card ${u.isBoss ? 'is-boss' : ''} ${targeted ? 'targeted' : ''} ${u.hp <= 0 ? 'ko' : ''}" data-eidx="${idx}">
             <img class="pixel-sprite dq-enemy-sprite" src="${Sprites.getSpriteDataUrl(u.id, 6, false)}" alt="${u.name}" />
@@ -970,9 +1043,10 @@
     if (active && target) {
       $('active-critter-name').textContent = active.name;
       $('target-enemy-name').textContent = target.name;
+      $('btn-attack').textContent = `⚔️ Attack (~${active.atk} DMG)`;
       const skillBtn = $('btn-skill');
       skillBtn.disabled = active.cd > 0;
-      skillBtn.textContent = active.cd > 0 ? `✨ ${active.skillName} (${active.cd})` : `✨ ${active.skillName}`;
+      skillBtn.textContent = active.cd > 0 ? `✨ ${active.skillName} (${active.cd}t)` : `✨ ${active.skillName}`;
     }
 
     const potBtn = $('btn-use-potion');
@@ -1426,6 +1500,12 @@
         const stars = finished.misses === 0 ? 3 : finished.misses <= 2 ? 2 : 1;
         const prevStars = save.clearedStages[finished.stage.id] || 0;
         save.clearedStages[finished.stage.id] = Math.max(prevStars, stars);
+        // Auto-select newly unlocked next stage!
+        const reg = finished.region;
+        const curIdx = reg.stages.findIndex((s) => s.id === finished.stage.id);
+        if (curIdx >= 0 && curIdx + 1 < reg.stages.length) {
+          selectedMapStage = { regionId: reg.id, stageId: reg.stages[curIdx + 1].id };
+        }
         Save.writeSave(save);
         renderHud();
 

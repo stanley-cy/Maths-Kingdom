@@ -3,6 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
   <title>Critter Quest: Math Kingdom</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -15,7 +18,7 @@
     <header class="top-hud pixel-panel">
       <div class="brand">
         <span class="brand-title">CRITTER QUEST</span>
-        <span class="brand-sub">Hero: <strong id="hud-hero-name">Hero 1</strong></span>
+        <span class="brand-sub">Hero: <strong id="hud-hero-name">Hero 1</strong> • <span id="hud-acc">0%</span></span>
       </div>
       <div class="hud-resources">
         <div class="res-pill" title="Gold (Spend in Shop)">
@@ -30,44 +33,18 @@
           <img id="icon-candy" class="pixel-sprite hud-px-icon" alt="Candy" />
           <span id="hud-candy">0</span>
         </div>
-        <button id="btn-music" class="pixel-btn btn-small" title="Toggle Music">🎵</button>
-        <button id="btn-mute" class="pixel-btn btn-small" title="Toggle SFX">🔊</button>
+        <button id="btn-guide" class="pixel-btn btn-icon" title="How to Play">?</button>
+        <button id="btn-settings" class="pixel-btn btn-icon" title="Profiles & Report">⚙️</button>
+        <button id="btn-music" class="pixel-btn btn-icon" title="Toggle Music">🎵</button>
+        <button id="btn-mute" class="pixel-btn btn-icon" title="Toggle SFX">🔊</button>
       </div>
     </header>
 
-    <!-- Main Navigation -->
-    <nav id="main-nav" class="main-nav">
-      <button class="pixel-btn nav-btn active" data-tab="map">🗺️ Map</button>
-      <button class="pixel-btn nav-btn" data-tab="squad">🐾 Critters</button>
-      <button class="pixel-btn nav-btn" data-tab="summon">✨ Summon</button>
-      <button class="pixel-btn nav-btn" data-tab="shop">🛒 Shop</button>
-      <button class="pixel-btn nav-btn" data-tab="quests">📜 Quests</button>
-      <button class="pixel-btn nav-btn" data-tab="report">📊 Report</button>
-    </nav>
-
     <main class="main-content">
-      <!-- World Map View -->
+      <!-- World Map View (Clean & Decluttered) -->
       <section id="view-map" class="view active">
-        <div class="section-header pixel-panel">
-          <div>
-            <h2>Math Kingdom Overworld</h2>
-            <p class="muted">Tap any stage pin on the map to preview and battle!</p>
-          </div>
-          <div class="stats-badge">
-            Accuracy: <strong id="stat-acc">0%</strong> | Best Streak: <strong id="stat-streak">0</strong>
-          </div>
-        </div>
         <div id="world-map-board" class="world-map-board pixel-panel"></div>
-        <div id="chapter-tabs" class="chapter-tabs"></div>
-        <div id="region-stage-trail" class="region-stage-trail pixel-panel"></div>
         <div id="selected-stage-bar" class="selected-stage-bar pixel-panel"></div>
-        <div id="tower-banner" class="selected-stage-bar pixel-panel">
-          <div class="selected-stage-info">
-            <h3>🗼 Endless Math Tower</h3>
-            <div class="muted">Climb infinite scaling floors! Best Floor: <strong id="tower-best-floor">0</strong></div>
-          </div>
-          <button id="btn-enter-tower" class="pixel-btn btn-gold btn-large">Climb Tower!</button>
-        </div>
       </section>
 
       <!-- Critters & Squad View -->
@@ -75,9 +52,9 @@
         <div class="section-header pixel-panel">
           <div>
             <h2>Active Squad (Max 3)</h2>
-            <p class="muted">Equip Relics, build Squad Synergies, or Star-Up to 3★ for Golden Evolution!</p>
+            <p class="muted">Tap a critter to add/remove, equip Relics, or Star-Up to 3★!</p>
           </div>
-          <div class="stats-badge" id="roster-count-badge">3 / 200 Collected</div>
+          <div class="stats-badge" id="roster-count-badge">3 / 200</div>
         </div>
         <div id="synergy-bar" class="synergy-bar pixel-panel"></div>
         <div id="active-squad-bar" class="squad-bar pixel-panel"></div>
@@ -110,7 +87,7 @@
         <div class="section-header pixel-panel">
           <div>
             <h2>Pixel Item Shop</h2>
-            <p class="muted">Spend Gold (●) earned from battles on candies, battle potions, and shards!</p>
+            <p class="muted">Spend Gold on XP Candies, Battle Potions, and Relics!</p>
           </div>
           <div class="stats-badge" id="shop-bag-summary">Bag: 🧪 0 | 🛡️ 0</div>
         </div>
@@ -118,7 +95,7 @@
         <div id="shop-toast" class="shop-toast hidden"></div>
       </section>
 
-      <!-- Daily Quests & Mistake Journal View -->
+      <!-- Daily Quests, Mistake Journal & Achievements View -->
       <section id="view-quests" class="view">
         <div class="section-header pixel-panel">
           <div>
@@ -131,7 +108,7 @@
         <div class="section-header pixel-panel">
           <div>
             <h2>Mistake Journal</h2>
-            <p class="muted">Re-solve missed questions to master them and earn +10 ◆ Gems each!</p>
+            <p class="muted">Re-solve missed questions to earn +10 ◆ Gems each!</p>
           </div>
           <div class="stats-badge" id="mistake-count-badge">0 to review</div>
         </div>
@@ -147,20 +124,20 @@
         <div id="achievements-list" class="achievements-grid"></div>
       </section>
 
-      <!-- Parent/Teacher Progress Report & Save Slots View -->
+      <!-- Parent/Teacher Progress Report & Save Slots View (opened via ⚙️) -->
       <section id="view-report" class="view">
         <div class="section-header pixel-panel">
           <div>
-            <h2>Save Slots (3 Profiles)</h2>
-            <p class="muted">Switch profiles for siblings or classmates, or rename your hero.</p>
+            <h2>Save Slots & Progress Report</h2>
+            <p class="muted">Switch hero profiles or check topic accuracy.</p>
           </div>
+          <button id="btn-close-report" class="pixel-btn btn-small btn-primary">← Back</button>
         </div>
         <div id="save-slots-grid" class="slots-grid"></div>
-
         <div class="section-header pixel-panel">
           <div>
-            <h2>Parent & Teacher Progress Report</h2>
-            <p class="muted">Accuracy breakdown across every primary math topic practiced.</p>
+            <h2>Topic Accuracy Report</h2>
+            <p class="muted">Best Streak: <strong id="stat-streak">0</strong> • Overall: <strong id="stat-acc">0%</strong></p>
           </div>
         </div>
         <div id="topic-report-list" class="report-list pixel-panel"></div>
@@ -183,19 +160,19 @@
             <div id="player-units" class="dq-party-row"></div>
           </div>
 
-          <div id="battle-log" class="battle-log">Choose an action for your active critter!</div>
+          <div id="battle-log" class="battle-log">Choose a move!</div>
         </div>
 
         <!-- Action / Math Panel -->
         <div id="battle-controls" class="battle-controls pixel-panel">
           <div id="move-picker" class="move-picker">
             <div class="turn-prompt">
-              <span id="active-critter-name">Ignipup</span>'s Turn! Target: <strong id="target-enemy-name">Gloop</strong>
-              <span class="muted small-tip">(Tap any enemy to switch target)</span>
+              <strong id="active-critter-name">Ignipup</strong>'s Turn → Target: <strong id="target-enemy-name">Gloop</strong>
+              <span class="muted small-tip">(Tap enemy to switch)</span>
             </div>
             <div class="move-buttons">
-              <button id="btn-attack" class="pixel-btn btn-primary">⚔️ Attack</button>
-              <button id="btn-skill" class="pixel-btn btn-gold">✨ Skill</button>
+              <button id="btn-attack" class="pixel-btn btn-primary move-card-btn">⚔️ Attack</button>
+              <button id="btn-skill" class="pixel-btn btn-gold move-card-btn">✨ Skill</button>
             </div>
             <div class="item-buttons">
               <button id="btn-use-potion" class="pixel-btn btn-small">🧪 HP Potion (0)</button>
@@ -215,7 +192,7 @@
             <div id="math-number-ui" class="math-number-ui">
               <div class="answer-display-row">
                 <input id="math-input" type="text" inputmode="numeric" readonly placeholder="?" />
-                <button id="btn-submit-answer" class="pixel-btn btn-primary">GO!</button>
+                <button id="btn-submit-answer" class="pixel-btn btn-primary btn-submit-lg">Submit ✓</button>
               </div>
               <div class="numpad">
                 <button class="pixel-btn num-key" data-key="1">1</button>
@@ -227,7 +204,7 @@
                 <button class="pixel-btn num-key" data-key="7">7</button>
                 <button class="pixel-btn num-key" data-key="8">8</button>
                 <button class="pixel-btn num-key" data-key="9">9</button>
-                <button class="pixel-btn num-key btn-danger" data-key="clear">C</button>
+                <button class="pixel-btn num-key btn-danger" data-key="clear">Clear</button>
                 <button class="pixel-btn num-key" data-key="0">0</button>
                 <button class="pixel-btn num-key" data-key="back">⌫</button>
               </div>
@@ -238,6 +215,56 @@
         </div>
       </section>
     </main>
+
+    <!-- Thumb-Friendly Bottom Tab Bar -->
+    <nav id="main-nav" class="bottom-nav">
+      <button class="pixel-btn nav-btn active" data-tab="map">
+        <span class="nav-ico">🗺️</span><span>Map</span>
+      </button>
+      <button class="pixel-btn nav-btn" data-tab="squad">
+        <span class="nav-ico">🐾</span><span>Critters</span>
+      </button>
+      <button class="pixel-btn nav-btn" data-tab="summon">
+        <span class="nav-ico">✨</span><span>Summon</span>
+        <span id="badge-summon" class="nav-dot hidden">!</span>
+      </button>
+      <button class="pixel-btn nav-btn" data-tab="shop">
+        <span class="nav-ico">🛒</span><span>Shop</span>
+      </button>
+      <button class="pixel-btn nav-btn" data-tab="quests">
+        <span class="nav-ico">📜</span><span>Quests</span>
+        <span id="badge-quests" class="nav-dot hidden">!</span>
+      </button>
+    </nav>
+
+    <!-- Stage Picker Modal (for 50 stages per region) -->
+    <div id="stage-picker-modal" class="modal hidden">
+      <div class="modal-card pixel-panel" style="max-width:500px;">
+        <div class="modal-head-row">
+          <h2 id="picker-region-title" style="font-size:14px;">Select Stage</h2>
+          <button id="btn-close-picker" class="pixel-btn btn-small btn-danger">✕</button>
+        </div>
+        <div id="chapter-tabs" class="chapter-tabs"></div>
+        <div id="region-stage-trail" class="region-stage-trail"></div>
+        <p class="muted" style="font-size:12px;">Clear each stage to unlock the next one!</p>
+      </div>
+    </div>
+
+    <!-- Quick Guide Modal (?) -->
+    <div id="guide-modal" class="modal hidden">
+      <div class="modal-card pixel-panel" style="max-width:440px;text-align:left;">
+        <div class="modal-head-row">
+          <h2 style="font-size:14px;">How to Play</h2>
+          <button id="btn-close-guide" class="pixel-btn btn-small btn-danger">✕</button>
+        </div>
+        <div class="guide-list">
+          <p><strong>1. Pick a Stage:</strong> Tap any region on the Map, or tap <strong>🗼 Math Tower</strong> for endless floors!</p>
+          <p><strong>2. Solve Math to Fight:</strong> Answer quickly or build a <strong>3+ Combo</strong> for Critical Hits!</p>
+          <p><strong>3. Elements:</strong> 🔥 Fire beats 🌿 Nature • 🌿 Nature beats 💧 Water • 💧 Water beats 🔥 Fire.</p>
+          <p><strong>4. Collect & Evolve:</strong> Spend <strong>◆ Gems</strong> in Summon, level up with <strong>★ Candies</strong>, and reach <strong>3★</strong> for Golden Evolution!</p>
+        </div>
+      </div>
+    </div>
 
     <!-- Boss Banter Dialogue Modal -->
     <div id="boss-banter-modal" class="modal hidden">
