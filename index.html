@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Critter Quest: Math Kingdom</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Press+Start+2P&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Top HUD -->
+    <header class="top-hud pixel-panel">
+      <div class="brand">
+        <span class="brand-title">CRITTER QUEST</span>
+        <span class="brand-sub">Hero: <strong id="hud-hero-name">Hero 1</strong></span>
+      </div>
+      <div class="hud-resources">
+        <div class="res-pill" title="Gold (Spend in Shop)">
+          <img id="icon-gold" class="pixel-sprite hud-px-icon" alt="Gold" />
+          <span id="hud-gold">0</span>
+        </div>
+        <div class="res-pill" title="Gems (for Summoning)">
+          <img id="icon-gem" class="pixel-sprite hud-px-icon" alt="Gems" />
+          <span id="hud-gems">0</span>
+        </div>
+        <div class="res-pill" title="XP Candies (for Leveling)">
+          <img id="icon-candy" class="pixel-sprite hud-px-icon" alt="Candy" />
+          <span id="hud-candy">0</span>
+        </div>
+        <button id="btn-music" class="pixel-btn btn-small" title="Toggle Music">🎵</button>
+        <button id="btn-mute" class="pixel-btn btn-small" title="Toggle SFX">🔊</button>
+      </div>
+    </header>
+
+    <!-- Main Navigation -->
+    <nav id="main-nav" class="main-nav">
+      <button class="pixel-btn nav-btn active" data-tab="map">🗺️ Map</button>
+      <button class="pixel-btn nav-btn" data-tab="squad">🐾 Critters</button>
+      <button class="pixel-btn nav-btn" data-tab="summon">✨ Summon</button>
+      <button class="pixel-btn nav-btn" data-tab="shop">🛒 Shop</button>
+      <button class="pixel-btn nav-btn" data-tab="quests">📜 Quests</button>
+      <button class="pixel-btn nav-btn" data-tab="report">📊 Report</button>
+    </nav>
+
+    <main class="main-content">
+      <!-- World Map View -->
+      <section id="view-map" class="view active">
+        <div class="section-header pixel-panel">
+          <div>
+            <h2>Math Kingdom Overworld</h2>
+            <p class="muted">Tap any stage pin on the map to preview and battle!</p>
+          </div>
+          <div class="stats-badge">
+            Accuracy: <strong id="stat-acc">0%</strong> | Best Streak: <strong id="stat-streak">0</strong>
+          </div>
+        </div>
+        <div id="world-map-board" class="world-map-board pixel-panel"></div>
+        <div id="chapter-tabs" class="chapter-tabs"></div>
+        <div id="region-stage-trail" class="region-stage-trail pixel-panel"></div>
+        <div id="selected-stage-bar" class="selected-stage-bar pixel-panel"></div>
+        <div id="tower-banner" class="selected-stage-bar pixel-panel">
+          <div class="selected-stage-info">
+            <h3>🗼 Endless Math Tower</h3>
+            <div class="muted">Climb infinite scaling floors! Best Floor: <strong id="tower-best-floor">0</strong></div>
+          </div>
+          <button id="btn-enter-tower" class="pixel-btn btn-gold btn-large">Climb Tower!</button>
+        </div>
+      </section>
+
+      <!-- Critters & Squad View -->
+      <section id="view-squad" class="view">
+        <div class="section-header pixel-panel">
+          <div>
+            <h2>Active Squad (Max 3)</h2>
+            <p class="muted">Equip Relics, build Squad Synergies, or Star-Up to 3★ for Golden Evolution!</p>
+          </div>
+          <div class="stats-badge" id="roster-count-badge">3 / 200 Collected</div>
+        </div>
+        <div id="synergy-bar" class="synergy-bar pixel-panel"></div>
+        <div id="active-squad-bar" class="squad-bar pixel-panel"></div>
+        <div id="roster-filter-bar" class="chapter-tabs"></div>
+        <div id="roster-grid" class="roster-grid"></div>
+      </section>
+
+      <!-- Summon Portal View -->
+      <section id="view-summon" class="view">
+        <div class="summon-stage pixel-panel">
+          <h2>Pixel Summon Portal</h2>
+          <p class="muted">200 Critters! Common (48%) • Rare (30%) • Epic (15%) • Legendary (5%) • Mythic (2%)</p>
+          <div id="summon-showcase" class="summon-showcase">
+            <div class="portal-orb">✨</div>
+            <p id="summon-result-text">Ready to summon! 10× Pull guarantees at least one Rare+!</p>
+          </div>
+          <div class="summon-buttons">
+            <button id="btn-summon-one" class="pixel-btn btn-primary btn-large">
+              1× Summon (50 ◆)
+            </button>
+            <button id="btn-summon-ten" class="pixel-btn btn-gold btn-large">
+              10× Summon (450 ◆)
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Gold Shop View -->
+      <section id="view-shop" class="view">
+        <div class="section-header pixel-panel">
+          <div>
+            <h2>Pixel Item Shop</h2>
+            <p class="muted">Spend Gold (●) earned from battles on candies, battle potions, and shards!</p>
+          </div>
+          <div class="stats-badge" id="shop-bag-summary">Bag: 🧪 0 | 🛡️ 0</div>
+        </div>
+        <div id="shop-grid" class="shop-grid"></div>
+        <div id="shop-toast" class="shop-toast hidden"></div>
+      </section>
+
+      <!-- Daily Quests & Mistake Journal View -->
+      <section id="view-quests" class="view">
+        <div class="section-header pixel-panel">
+          <div>
+            <h2>Daily Math Quests</h2>
+            <p class="muted">Complete daily goals to earn bonus Gems and Gold!</p>
+          </div>
+        </div>
+        <div id="daily-quests-list" class="quests-list"></div>
+
+        <div class="section-header pixel-panel">
+          <div>
+            <h2>Mistake Journal</h2>
+            <p class="muted">Re-solve missed questions to master them and earn +10 ◆ Gems each!</p>
+          </div>
+          <div class="stats-badge" id="mistake-count-badge">0 to review</div>
+        </div>
+        <div id="mistake-review-box" class="pixel-panel hidden"></div>
+        <div id="mistakes-list" class="mistakes-list"></div>
+
+        <div class="section-header pixel-panel">
+          <div>
+            <h2>🏆 Achievement Trophy Room</h2>
+            <p class="muted">Unlock pixel trophies by mastering math and collecting critters!</p>
+          </div>
+        </div>
+        <div id="achievements-list" class="achievements-grid"></div>
+      </section>
+
+      <!-- Parent/Teacher Progress Report & Save Slots View -->
+      <section id="view-report" class="view">
+        <div class="section-header pixel-panel">
+          <div>
+            <h2>Save Slots (3 Profiles)</h2>
+            <p class="muted">Switch profiles for siblings or classmates, or rename your hero.</p>
+          </div>
+        </div>
+        <div id="save-slots-grid" class="slots-grid"></div>
+
+        <div class="section-header pixel-panel">
+          <div>
+            <h2>Parent & Teacher Progress Report</h2>
+            <p class="muted">Accuracy breakdown across every primary math topic practiced.</p>
+          </div>
+        </div>
+        <div id="topic-report-list" class="report-list pixel-panel"></div>
+      </section>
+
+      <!-- Battle View -->
+      <section id="view-battle" class="view">
+        <div id="battle-arena" class="battle-arena pixel-panel">
+          <div id="vfx-layer" class="vfx-layer"></div>
+          <div class="battle-topbar">
+            <span id="battle-stage-name" class="battle-stage-title">Stage</span>
+            <div class="battle-badges">
+              <span id="battle-combo" class="combo-badge">Combo: 0</span>
+              <button id="btn-flee" class="pixel-btn btn-small btn-danger">Retreat</button>
+            </div>
+          </div>
+
+          <div class="dq-battle-stage">
+            <div id="enemy-units" class="dq-enemy-row"></div>
+            <div id="player-units" class="dq-party-row"></div>
+          </div>
+
+          <div id="battle-log" class="battle-log">Choose an action for your active critter!</div>
+        </div>
+
+        <!-- Action / Math Panel -->
+        <div id="battle-controls" class="battle-controls pixel-panel">
+          <div id="move-picker" class="move-picker">
+            <div class="turn-prompt">
+              <span id="active-critter-name">Ignipup</span>'s Turn! Target: <strong id="target-enemy-name">Gloop</strong>
+              <span class="muted small-tip">(Tap any enemy to switch target)</span>
+            </div>
+            <div class="move-buttons">
+              <button id="btn-attack" class="pixel-btn btn-primary">⚔️ Attack</button>
+              <button id="btn-skill" class="pixel-btn btn-gold">✨ Skill</button>
+            </div>
+            <div class="item-buttons">
+              <button id="btn-use-potion" class="pixel-btn btn-small">🧪 HP Potion (0)</button>
+              <button id="btn-use-charm" class="pixel-btn btn-small">🛡️ Shield Charm (0)</button>
+            </div>
+          </div>
+
+          <div id="math-challenge" class="math-challenge hidden">
+            <div class="math-header">
+              <span id="math-topic-pill" class="topic-pill">Addition</span>
+              <span id="math-move-label" class="muted">Powering up Attack...</span>
+            </div>
+            <div id="math-prompt" class="math-prompt">5 + 3 = ?</div>
+            <div id="math-visual-aid"></div>
+            <div id="math-hint" class="math-hint hidden"></div>
+
+            <div id="math-number-ui" class="math-number-ui">
+              <div class="answer-display-row">
+                <input id="math-input" type="text" inputmode="numeric" readonly placeholder="?" />
+                <button id="btn-submit-answer" class="pixel-btn btn-primary">GO!</button>
+              </div>
+              <div class="numpad">
+                <button class="pixel-btn num-key" data-key="1">1</button>
+                <button class="pixel-btn num-key" data-key="2">2</button>
+                <button class="pixel-btn num-key" data-key="3">3</button>
+                <button class="pixel-btn num-key" data-key="4">4</button>
+                <button class="pixel-btn num-key" data-key="5">5</button>
+                <button class="pixel-btn num-key" data-key="6">6</button>
+                <button class="pixel-btn num-key" data-key="7">7</button>
+                <button class="pixel-btn num-key" data-key="8">8</button>
+                <button class="pixel-btn num-key" data-key="9">9</button>
+                <button class="pixel-btn num-key btn-danger" data-key="clear">C</button>
+                <button class="pixel-btn num-key" data-key="0">0</button>
+                <button class="pixel-btn num-key" data-key="back">⌫</button>
+              </div>
+            </div>
+
+            <div id="math-choice-ui" class="math-choice-ui hidden"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Boss Banter Dialogue Modal -->
+    <div id="boss-banter-modal" class="modal hidden">
+      <div class="modal-card pixel-panel dq-banter-box">
+        <div class="dq-banter-row">
+          <img id="banter-boss-img" class="pixel-sprite" style="width:76px;height:76px;" alt="Boss" />
+          <div class="dq-banter-text">
+            <div id="banter-boss-name" class="critter-name" style="color:var(--accent-gold);">BOSS</div>
+            <p id="banter-dialogue" style="margin:6px 0 0 0;line-height:1.4;"></p>
+          </div>
+        </div>
+        <button id="btn-banter-fight" class="pixel-btn btn-danger btn-large">⚔️ Fight Boss!</button>
+      </div>
+    </div>
+
+    <!-- Victory / Defeat Modal -->
+    <div id="result-modal" class="modal hidden">
+      <div class="modal-card pixel-panel">
+        <h2 id="result-title">VICTORY!</h2>
+        <p id="result-subtitle"></p>
+        <div id="result-rewards" class="result-rewards"></div>
+        <button id="btn-result-ok" class="pixel-btn btn-primary btn-large">Back to Map</button>
+      </div>
+    </div>
+  </div>
+
+  <script defer src="src/sprites.js"></script>
+  <script defer src="src/audio.js"></script>
+  <script defer src="src/mathEngine.js"></script>
+  <script defer src="src/gameData.js"></script>
+  <script defer src="src/save.js"></script>
+  <script defer src="src/app.js"></script>
+</body>
+</html>
