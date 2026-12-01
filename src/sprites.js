@@ -86,20 +86,14 @@
   };
 
   const GRID_ALIAS = {
-    shadow_pup: 'flame_pup',
-    glacier_turtle: 'aqua_turtle',
-    golden_owl: 'star_owl',
-    crystal_slime: 'frost_slime',
-    inferno_bear: 'moss_bear',
-    cyber_cat: 'sun_cat',
-    void_dragon: 'celest_dragon',
-    emerald_drake: 'ember_drake',
-    solar_wolf: 'frost_wolf',
-    starlight_fairy: 'bloom_fairy',
-    obsidian_golem: 'magma_golem',
-    frost_phoenix: 'phoenix_king',
-    prism_fox: 'spark_fox',
-    coral_dino: 'thorn_dino',
+    shadow_pup: 'crit_bunny',
+    glacier_turtle: 'crit_penguin',
+    golden_owl: 'crit_griffin',
+    crystal_slime: 'crit_ghost',
+    inferno_bear: 'crit_beetle',
+    cyber_cat: 'crit_frog',
+    void_dragon: 'crit_octopus',
+    emerald_drake: 'crit_unicorn',
   };
 
   const GRIDS = {
@@ -1242,17 +1236,109 @@
   };
 
   const VARIANT_THEME = {};
-  const EXTRA_SILHOUETTES = [
-    'crit_penguin', 'crit_frog', 'crit_unicorn', 'crit_beetle',
-    'crit_bunny', 'crit_griffin', 'crit_octopus', 'crit_ghost',
-  ];
+  function makeRng(seedStr) {
+    let h = 2166136261;
+    for (let i = 0; i < seedStr.length; i++) {
+      h ^= seedStr.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return () => {
+      h += 0x6d2b79f5;
+      let t = Math.imul(h ^ (h >>> 15), 1 | h);
+      t ^= t + Math.imul(t ^ (t >>> 7), 61 | t);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function generateProceduralCritterGrid(id, idx) {
+    const rng = makeRng(`${id}_${idx}`);
+    const g = Array.from({ length: 16 }, () => Array(16).fill('.'));
+    const setSym = (x, y, ch) => {
+      if (x < 1 || x > 7 || y < 1 || y > 14) return;
+      g[y][x] = ch;
+      g[y][15 - x] = ch;
+    };
+
+    const archetype = idx % 6; // 0:biped, 1:blob, 2:winged, 3:horned, 4:long-ear, 5:crawler
+
+    // Head & Torso core (symmetric half x=3..7, y=3..11)
+    const headTop = archetype === 1 ? 4 : 3;
+    const bodyBottom = archetype === 5 ? 10 : 11;
+    for (let y = headTop; y <= bodyBottom; y++) {
+      for (let x = 4; x <= 7; x++) {
+        const edgeProb = x === 4 ? 0.55 : 0.88;
+        if (rng() < edgeProb || (x >= 5 && y >= 5 && y <= 9)) {
+          setSym(x, y, y <= 4 ? 'L' : 'O');
+        }
+      }
+    }
+
+    // Archetype-specific features (ears, horns, wings, legs, fins)
+    if (archetype === 0 || archetype === 4) {
+      // Ears (tall for 4, medium for 0)
+      const earH = archetype === 4 ? 1 : 2;
+      const earX = rng() < 0.5 ? 4 : 5;
+      for (let y = earH; y <= 3; y++) setSym(earX, y, 'L');
+      // Feet
+      setSym(5, 12, 'O');
+      setSym(5, 13, 'D');
+    } else if (archetype === 1) {
+      // Wide chubby blob base
+      for (let y = 7; y <= 11; y++) setSym(3, y, 'O');
+      setSym(4, 12, 'D');
+      setSym(6, 12, 'D');
+    } else if (archetype === 2) {
+      // Wings
+      const wy = 5 + Math.floor(rng() * 2);
+      setSym(2, wy, 'L');
+      setSym(3, wy, 'L');
+      setSym(2, wy + 1, 'P');
+      setSym(3, wy + 1, 'O');
+      setSym(5, 12, 'Y');
+    } else if (archetype === 3) {
+      // Horns & wide shoulders
+      setSym(3, 1, 'Y');
+      setSym(4, 2, 'Y');
+      setSym(3, 7, 'D');
+      setSym(5, 12, 'O');
+      setSym(5, 13, 'D');
+    } else if (archetype === 5) {
+      // Crawler legs
+      setSym(2, 9, 'D');
+      setSym(3, 8, 'O');
+      setSym(2, 11, 'D');
+      setSym(3, 10, 'O');
+      setSym(6, 11, 'D');
+    }
+
+    // Belly / chest accent
+    for (let y = 8; y <= 10; y++) {
+      if (g[y][6] !== '.') setSym(6, y, 'Y');
+      if (g[y][7] !== '.') setSym(7, y, 'Y');
+    }
+
+    // Guaranteed cute expressive eyes
+    const eyeY = archetype === 1 ? 7 : 6;
+    setSym(5, eyeY, 'W');
+    setSym(6, eyeY, 'K');
+
+    // Automatic 1px dark outline ('K') around filled pixels
+    const out = g.map((r) => r.slice());
+    for (let y = 0; y < 16; y++) {
+      for (let x = 0; x < 16; x++) {
+        if (g[y][x] !== '.') continue;
+        const adj = [
+          [x - 1, y], [x + 1, y], [x, y - 1], [x, y + 1],
+        ].some(([nx, ny]) => nx >= 0 && nx < 16 && ny >= 0 && ny < 16 && g[ny][nx] !== '.');
+        if (adj) out[y][x] = 'K';
+      }
+    }
+
+    return out.map((r) => r.join(''));
+  }
 
   function registerVariant(id, baseKey, themeKey, idx = 0) {
-    // Mix in the 8 new silhouettes so variants have distinct body shapes, not just recolors!
-    const useExtra = idx % 2 === 1;
-    GRID_ALIAS[id] = useExtra
-      ? EXTRA_SILHOUETTES[idx % EXTRA_SILHOUETTES.length]
-      : (GRIDS[baseKey] ? baseKey : (GRID_ALIAS[baseKey] || 'slime_green'));
+    GRIDS[id] = generateProceduralCritterGrid(id, idx);
     VARIANT_THEME[id] = themeKey;
     if (THEME_PALETTES[themeKey]) {
       PALETTES[id] = THEME_PALETTES[themeKey];
@@ -1263,6 +1349,9 @@
     const cacheKey = `${key}_${scale}_${evolved ? 'evo' : 'base'}`;
     if (spriteCache[cacheKey]) return spriteCache[cacheKey];
 
+    if (!GRIDS[key] && !GRID_ALIAS[key] && PALETTES[key]) {
+      GRIDS[key] = generateProceduralCritterGrid(key, key.length);
+    }
     const grid = GRIDS[key] || GRIDS[GRID_ALIAS[key]] || GRIDS.slime_green;
     const palette = PALETTES[key] || PALETTES.slime_green;
     const size = grid.length;
