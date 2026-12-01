@@ -23,16 +23,29 @@ body {
   background: radial-gradient(circle at top, #2d2447 0%, #141020 100%);
   color: var(--text-main);
   font-family: 'Fredoka', system-ui, -apple-system, sans-serif;
-  min-height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  touch-action: manipulation;
 }
 
 .app-shell {
   max-width: 960px;
+  height: 100dvh;
   margin: 0 auto;
-  padding: 12px;
+  padding: 8px;
+  padding-bottom: max(8px, env(safe-area-inset-bottom));
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 6px;
+  overflow: hidden;
+}
+
+.main-content {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
 }
 
 /* Pixel Panel & Buttons */
@@ -124,8 +137,16 @@ body {
   border-color: #fff;
 }
 
-.view { display: none; flex-direction: column; gap: 12px; }
+.view { display: none; flex-direction: column; gap: 6px; flex: 1; min-height: 0; overflow: hidden; }
 .view.active { display: flex; }
+
+/* Inner scrolling only for long collection/shop/quest/report lists */
+#roster-grid, #shop-grid, #view-quests, #view-report {
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  min-height: 0;
+}
+#roster-grid, #shop-grid { flex: 1; align-content: start; }
 
 .section-header {
   display: flex;
@@ -155,8 +176,8 @@ body {
 .world-map-board {
   position: relative;
   width: 100%;
-  aspect-ratio: 16 / 9;
-  min-height: 280px;
+  flex: 1;
+  min-height: 150px;
   background-size: 100% 100%;
   image-rendering: pixelated;
   padding: 0;
@@ -403,7 +424,10 @@ body {
 .battle-arena {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  justify-content: space-between;
+  flex: 1;
+  min-height: 0;
+  gap: 8px;
   background-size: 100% 100%;
   image-rendering: pixelated;
   position: relative;
@@ -937,11 +961,57 @@ body {
 .trail-stars { font-size: 9px; color: #fde047; }
 
 @media (max-width: 720px) {
-  .region-stage-trail { grid-template-columns: repeat(5, 1fr); }
-  .main-nav { grid-template-columns: repeat(3, 1fr); }
-  .dq-party-row { grid-template-columns: 1fr; }
-  .dq-enemy-sprite { width: 74px; height: 74px; }
-  .dq-enemy-card.is-boss .dq-enemy-sprite { width: 90px; height: 90px; }
-  .math-prompt { font-size: 21px; }
+  .pixel-panel { padding: 8px 10px; }
+  .brand-title { font-size: 12px; }
+  .brand-sub { font-size: 11px; }
+  .res-pill { padding: 3px 6px; font-size: 9px; }
+  .main-nav { grid-template-columns: repeat(6, 1fr); gap: 4px; }
+  .nav-btn { font-size: 8px; padding: 7px 2px; }
+  .section-header h2 { font-size: 10px; }
+  .muted { font-size: 11px; }
+  .stats-badge { font-size: 10px; padding: 4px 6px; }
+  .btn-large { padding: 9px 12px; font-size: 10px; }
+
+  /* World Map fit */
+  .world-map-board { aspect-ratio: auto; flex: 1; min-height: 130px; }
+  .map-region-label { font-size: 6px; padding: 2px 4px; }
+  .map-node.boss-node { width: 34px; height: 34px; }
+  .map-boss-sprite { width: 26px; height: 26px; }
+  .map-hero-pin { width: 26px; height: 26px; }
+  .region-stage-trail { grid-template-columns: repeat(5, 1fr); gap: 4px; padding: 6px; }
+  .trail-node { padding: 4px 2px; font-size: 8px; }
+  .selected-stage-bar { gap: 6px; padding: 6px 10px; }
+  .selected-stage-info h3 { font-size: 10px; }
+
+  /* Dragon Quest Battle fit (0 scrolling on iPhone/iPad portrait) */
+  .battle-arena { flex: 1; min-height: 0; gap: 4px; padding: 6px 8px; justify-content: space-between; }
+  .dq-battle-stage { flex: 1; min-height: 0; gap: 6px; padding: 2px 0; justify-content: space-between; }
+  .dq-enemy-row { min-height: 0; gap: 10px; flex: 1; align-items: center; }
+  .dq-enemy-card { padding: 4px 6px; }
+  .dq-enemy-sprite { width: 62px; height: 62px; }
+  .dq-enemy-card.is-boss .dq-enemy-sprite { width: 76px; height: 76px; }
+  .dq-enemy-hud { min-width: 105px; padding: 3px 5px; }
+  .dq-party-row { grid-template-columns: repeat(3, 1fr); gap: 4px; }
+  .dq-party-card { flex-direction: column; text-align: center; padding: 4px; gap: 2px; }
+  .dq-party-sprite { width: 32px; height: 32px; }
+  .unit-name-row { font-size: 10px; margin-bottom: 2px; justify-content: center; gap: 4px; flex-wrap: wrap; }
+  .hp-bar-track { height: 8px; margin-bottom: 2px; }
+  .unit-sub { font-size: 9px; justify-content: center; }
+  .battle-log { font-size: 11px; min-height: 26px; padding: 4px 6px; }
+
+  /* Compact Controls & Numpad */
+  .battle-controls { padding: 8px; }
+  .move-picker { gap: 6px; }
+  .turn-prompt { font-size: 13px; }
+  .move-buttons .pixel-btn { min-width: 110px; padding: 9px; font-size: 10px; }
+  .math-challenge { gap: 5px; }
+  .math-prompt { font-size: 18px; padding: 6px 12px; min-width: 200px; }
+  .visual-aid { padding: 5px 8px; }
+  .px-clock { width: 64px; height: 64px; font-size: 9px; }
+  .clk-hr { height: 15px; }
+  .clk-min { height: 22px; }
+  #math-input { width: 110px; font-size: 19px; padding: 3px; }
+  .numpad { grid-template-columns: repeat(3, 64px); gap: 4px; }
+  .num-key { padding: 8px 0; font-size: 12px; }
   .report-row { grid-template-columns: 110px 1fr 56px; }
 }
