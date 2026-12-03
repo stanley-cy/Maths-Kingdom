@@ -1,5 +1,5 @@
 /**
- * Multi-Slot Player Save & Progression System (3 Save Slots in localStorage)
+ * Multi-Slot Player Save & Progression System (3 Save Slots + Export/Import Backup)
  */
 (function (global) {
   const MathRPG = (global.MathRPG = global.MathRPG || {});
@@ -28,26 +28,31 @@
     return {
       slotId,
       playerName: `Hero ${num}`,
-      gold: 120,
-      gems: 150,
-      xpCandy: 5,
+      gold: 50,
+      gems: 60,
+      xpCandy: 2,
+      universalShards: 0,
+      pity: { epic: 0, mythic: 0 },
+      milestonesClaimed: {},
+      checkIn: { streak: 0, dayIndex: 0, lastClaimDate: null },
+      camp: { lastCollectMs: Date.now() },
       inventory: {
-        hpPotion: 2,
+        hpPotion: 1,
         shieldCharm: 1,
       },
       relicsOwned: [],
-      equippedRelics: {}, // critterId -> relicId
-      achievements: {}, // achId -> true
+      equippedRelics: {},
+      achievements: {},
       towerBestFloor: 0,
       roster: {
-        flame_pup: { level: 1, stars: 1, shards: 0 },
-        aqua_turtle: { level: 1, stars: 1, shards: 0 },
-        leaf_sprout: { level: 1, stars: 1, shards: 0 },
+        flame_pup: { level: 1, stars: 1, shards: 0, shiny: false },
+        aqua_turtle: { level: 1, stars: 1, shards: 0, shiny: false },
+        leaf_sprout: { level: 1, stars: 1, shards: 0, shiny: false },
       },
       squad: ['flame_pup', 'aqua_turtle', 'leaf_sprout'],
       clearedStages: {},
-      mistakes: [], // { id, prompt, answer, hint, topicKey, topicLabel, type, choices, visual }
-      topicStats: {}, // topicLabel -> { answered, correct }
+      mistakes: [],
+      topicStats: {},
       daily: createDefaultDaily(),
       stats: {
         answered: 0,
@@ -83,6 +88,11 @@
         ...defaults,
         ...parsed,
         slotId,
+        pity: { ...defaults.pity, ...(parsed.pity || {}) },
+        checkIn: { ...defaults.checkIn, ...(parsed.checkIn || {}) },
+        camp: { ...defaults.camp, ...(parsed.camp || {}) },
+        milestonesClaimed: parsed.milestonesClaimed || {},
+        universalShards: parsed.universalShards || 0,
         inventory: { ...defaults.inventory, ...(parsed.inventory || {}) },
         stats: { ...defaults.stats, ...(parsed.stats || {}) },
         topicStats: parsed.topicStats || {},
@@ -92,7 +102,6 @@
         achievements: parsed.achievements || {},
         towerBestFloor: parsed.towerBestFloor || 0,
       };
-      // Reset daily quests if new day
       if (!merged.daily || merged.daily.date !== getTodayKey()) {
         merged.daily = createDefaultDaily();
       }
@@ -115,6 +124,20 @@
     return fresh;
   }
 
+  function exportSaveJson(save) {
+    return JSON.stringify(save, null, 2);
+  }
+
+  function importSaveJson(rawStr, slotId = getActiveSlotId()) {
+    const parsed = JSON.parse(rawStr);
+    if (!parsed || typeof parsed !== 'object' || !parsed.roster || !Array.isArray(parsed.squad)) {
+      throw new Error('Invalid Critter Quest save file.');
+    }
+    parsed.slotId = slotId;
+    writeSave(parsed);
+    return loadSave(slotId);
+  }
+
   function listSlotSummaries() {
     return SLOTS.map((slotId) => {
       const s = loadSave(slotId);
@@ -130,11 +153,14 @@
 
   MathRPG.Save = {
     SLOTS,
+    getTodayKey,
     getActiveSlotId,
     setActiveSlotId,
     loadSave,
     writeSave,
     resetSave,
+    exportSaveJson,
+    importSaveJson,
     listSlotSummaries,
   };
 })(window);

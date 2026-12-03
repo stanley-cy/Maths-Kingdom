@@ -1,0 +1,18 @@
+{
+  "name": "Critter Quest: Math Kingdom",
+  "short_name": "Critter Quest",
+  "description": "16-bit pixel art primary school math RPG with 200 collectible critters and 250 stages.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#1a1626",
+  "theme_color": "#1a1626",
+  "icons": [
+    {
+      "src": "assets/app-icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

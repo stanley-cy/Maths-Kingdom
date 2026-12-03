@@ -1,6 +1,10 @@
 /**
  * Procedural Primary School Math Question Engine (Grades 1–6)
- * Includes pixel visual aids (dots, arrays, fractions, geometry, clocks, coins) + adaptive difficulty.
+ * Features:
+ * - Easy-pattern times table order (2x/10x -> 5x -> 3x/4x -> 9x -> 6x/7x/8x -> 11x/12x)
+ * - 10 granular micro-levels + bounded adaptive scaling
+ * - Training-Wheels Multiple Choice mode for early stages of new topics
+ * - Step-by-step visual scaffolds (skip-counting stones, division baskets, fraction bars, gold brackets)
  */
 (function (global) {
   const MathRPG = (global.MathRPG = global.MathRPG || {});
@@ -18,11 +22,50 @@
     return copy;
   }
 
+  function buildNumberChoices(ansNum) {
+    const set = new Set([String(ansNum)]);
+    const offsets = shuffle([-10, -5, -3, -2, -1, 1, 2, 3, 5, 10]);
+    for (const off of offsets) {
+      if (set.size >= 4) break;
+      const cand = ansNum + off;
+      if (cand >= 0 && cand !== ansNum) set.add(String(cand));
+    }
+    let fallback = ansNum + 1;
+    while (set.size < 4) set.add(String(fallback++));
+    return shuffle(Array.from(set));
+  }
+
+  function makeMulQuestion(a, b, topicKey, label, hint, extraScaffold) {
+    const ans = a * b;
+    let visual = null;
+    if (extraScaffold && b <= 7) {
+      // Skip-counting stepping stones!
+      const steps = [];
+      for (let i = 1; i < b; i++) steps.push(a * i);
+      visual = { kind: 'skip_count', step: a, steps };
+    } else if (a <= 6 && b <= 6) {
+      visual = { kind: 'array_mul', rows: a, cols: b };
+    }
+    return {
+      topicKey,
+      topicLabel: label,
+      prompt: `${a} × ${b} = ?`,
+      answer: String(ans),
+      type: 'number',
+      hint,
+      visual,
+    };
+  }
+
   const TOPICS = {
-    add_basic: (tier) => {
-      const max = tier === 1 ? 10 : tier === 2 ? 20 : 50;
-      const a = randInt(1, max);
-      const b = randInt(1, max);
+    add_basic: (lvl) => {
+      let a, b;
+      if (lvl <= 1) { a = randInt(1, 5); b = randInt(1, 5); }
+      else if (lvl === 2) { a = randInt(2, 9); b = randInt(1, 10 - a); }
+      else if (lvl === 3) { a = randInt(4, 10); b = randInt(2, 9); }
+      else if (lvl <= 5) { a = randInt(6, 15); b = randInt(4, 12); }
+      else if (lvl <= 7) { a = randInt(12, 35); b = randInt(3, 9); }
+      else { a = randInt(15, 49); b = randInt(12, 45); }
       return {
         topicKey: 'add_basic',
         topicLabel: 'Addition',
@@ -34,42 +77,74 @@
       };
     },
 
-    sub_basic: (tier) => {
-      const max = tier === 1 ? 12 : tier === 2 ? 25 : 60;
-      const b = randInt(1, Math.floor(max * 0.7));
-      const ans = randInt(1, max - b);
-      const a = b + ans;
+    sub_basic: (lvl) => {
+      let a, b;
+      if (lvl <= 2) { b = randInt(1, 5); a = b + randInt(1, 5); }
+      else if (lvl <= 4) { b = randInt(2, 8); a = b + randInt(2, 9); }
+      else if (lvl <= 6) { b = randInt(4, 12); a = b + randInt(4, 14); }
+      else if (lvl <= 8) { b = randInt(5, 18); a = b + randInt(10, 28); }
+      else { b = randInt(12, 35); a = b + randInt(12, 42); }
       return {
         topicKey: 'sub_basic',
         topicLabel: 'Subtraction',
         prompt: `${a} - ${b} = ?`,
-        answer: String(ans),
+        answer: String(a - b),
         type: 'number',
         hint: `Think: what + ${b} equals ${a}?`,
         visual: a <= 14 ? { kind: 'dots_sub', total: a, cross: b } : null,
       };
     },
 
-    mul_tables: (tier) => {
-      const minF = tier === 2 ? 4 : 2;
-      const maxF = tier === 1 ? 5 : tier === 2 ? 9 : 12;
-      const a = randInt(minF, maxF);
-      const b = randInt(2, maxF);
-      return {
-        topicKey: 'mul_tables',
-        topicLabel: 'Multiplication',
-        prompt: `${a} × ${b} = ?`,
-        answer: String(a * b),
-        type: 'number',
-        hint: `${a} rows of ${b} (skip-count by ${b} ${a} times).`,
-        visual: a <= 6 && b <= 6 ? { kind: 'array_mul', rows: a, cols: b } : null,
-      };
+    // Pedagogical Easy-Pattern Times Tables
+    mul_2_10: (lvl, opts) => {
+      const a = Math.random() < 0.55 ? 2 : 10;
+      const b = randInt(1, lvl <= 1 ? 6 : 10);
+      const hint = a === 2 ? `Double ${b}: ${b} + ${b}!` : `Add a 0 to the end of ${b}!`;
+      return makeMulQuestion(a, b, 'mul_2_10', `${a}× Table`, hint, opts.extraScaffold);
     },
 
-    div_basic: (tier) => {
-      const maxFactor = tier === 1 ? 5 : tier === 2 ? 9 : 12;
-      const b = randInt(2, maxFactor);
-      const ans = randInt(2, maxFactor);
+    mul_5: (lvl, opts) => {
+      const b = randInt(1, lvl <= 2 ? 6 : 10);
+      return makeMulQuestion(5, b, 'mul_5', '5× Table', `Skip-count by 5s ${b} times (ends in 0 or 5)!`, opts.extraScaffold);
+    },
+
+    mul_3_4: (lvl, opts) => {
+      const a = Math.random() < 0.5 ? 3 : 4;
+      const b = randInt(2, lvl <= 3 ? 6 : 9);
+      const hint = a === 4 ? `Double ${b} (= ${b * 2}), then double again!` : `Skip-count by 3s ${b} times!`;
+      return makeMulQuestion(a, b, 'mul_3_4', `${a}× Table`, hint, opts.extraScaffold);
+    },
+
+    mul_9: (lvl, opts) => {
+      const b = randInt(2, lvl <= 5 ? 6 : 10);
+      return makeMulQuestion(9, b, 'mul_9', '9× Table', `9× Trick: Do 10 × ${b} (= ${10 * b}), then subtract ${b}!`, opts.extraScaffold);
+    },
+
+    mul_6_7_8: (lvl, opts) => {
+      const pool = [6, 7, 8];
+      const a = pool[randInt(0, pool.length - 1)];
+      const b = randInt(2, lvl <= 6 ? 6 : 9);
+      return makeMulQuestion(a, b, 'mul_6_7_8', `${a}× Table`, `Split it: (5 × ${b}) + (${a - 5} × ${b})!`, opts.extraScaffold);
+    },
+
+    mul_11_12: (lvl, opts) => {
+      const a = Math.random() < 0.5 ? 11 : 12;
+      const b = randInt(2, 9);
+      const hint = a === 11 ? `11 × ${b} = ${b}${b}!` : `12× Trick: Do (10 × ${b}) + (2 × ${b})!`;
+      return makeMulQuestion(a, b, 'mul_11_12', `${a}× Table`, hint, opts.extraScaffold);
+    },
+
+    mul_tables: (lvl, opts) => {
+      const maxF = lvl <= 4 ? 5 : lvl <= 7 ? 9 : 12;
+      const a = randInt(2, maxF);
+      const b = randInt(2, maxF);
+      return makeMulQuestion(a, b, 'mul_tables', 'Multiplication', `${a} groups of ${b}!`, opts.extraScaffold);
+    },
+
+    div_basic: (lvl, opts) => {
+      const maxF = lvl <= 3 ? 4 : lvl <= 6 ? 6 : lvl <= 8 ? 9 : 12;
+      const b = randInt(2, Math.min(5, maxF));
+      const ans = randInt(2, maxF);
       const a = b * ans;
       return {
         topicKey: 'div_basic',
@@ -77,13 +152,13 @@
         prompt: `${a} ÷ ${b} = ?`,
         answer: String(ans),
         type: 'number',
-        hint: `Think: ${b} × ? = ${a}`,
-        visual: null,
+        hint: `Share ${a} equally into ${b} baskets: ${b} × ? = ${a}`,
+        visual: (opts.extraScaffold || lvl <= 6) && a <= 24 ? { kind: 'div_groups', total: a, groups: b } : null,
       };
     },
 
-    missing_num: (tier) => {
-      const max = tier === 1 ? 15 : 40;
+    missing_num: (lvl) => {
+      const max = lvl <= 3 ? 12 : lvl <= 6 ? 25 : 50;
       const x = randInt(2, max);
       const a = randInt(2, max);
       const sum = a + x;
@@ -98,9 +173,9 @@
       };
     },
 
-    tell_time: (tier) => {
+    tell_time: (lvl) => {
       const hour = randInt(1, 12);
-      const minsPool = tier === 1 ? [0, 30] : [0, 15, 30, 45];
+      const minsPool = lvl <= 3 ? [0, 30] : lvl <= 7 ? [0, 15, 30, 45] : [0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55];
       const min = minsPool[randInt(0, minsPool.length - 1)];
       const fmt = (h, m) => `${h}:${String(m).padStart(2, '0')}`;
       const ans = fmt(hour, min);
@@ -119,10 +194,10 @@
       };
     },
 
-    money_count: (tier) => {
-      const tens = randInt(0, tier === 1 ? 2 : 5);
-      const fives = randInt(1, 3);
-      const ones = randInt(1, 4);
+    money_count: (lvl) => {
+      const tens = randInt(0, lvl <= 3 ? 2 : lvl <= 7 ? 4 : 7);
+      const fives = randInt(1, lvl <= 4 ? 2 : 4);
+      const ones = randInt(1, 5);
       const total = tens * 10 + fives * 5 + ones;
       return {
         topicKey: 'money_count',
@@ -135,17 +210,42 @@
       };
     },
 
-    fraction_compare: () => {
-      const pairs = [
+    // Beginner Visual Fraction Identification ("What fraction is shaded?")
+    fraction_id: () => {
+      const dens = [2, 3, 4, 5, 6, 8];
+      const den = dens[randInt(0, dens.length - 1)];
+      const num = randInt(1, den - 1);
+      const ans = `${num}/${den}`;
+      const cands = new Set([ans, `${den - num}/${den}`, `${num}/${den + 1}`, `1/${den}`]);
+      while (cands.size < 4) cands.add(`${randInt(1, den)}/${den}`);
+      return {
+        topicKey: 'fraction_id',
+        topicLabel: 'Read Fractions',
+        prompt: 'What fraction of the bar is shaded?',
+        answer: ans,
+        type: 'choice',
+        choices: shuffle(Array.from(cands)),
+        hint: `Count shaded slices (${num}) over total slices (${den})!`,
+        visual: { kind: 'fraction_bar', num, den, total: `${den} slices` },
+      };
+    },
+
+    fraction_compare: (lvl) => {
+      const easyPairs = [
         [[1, 2], [1, 4], '1/2'],
         [[3, 4], [1, 2], '3/4'],
         [[2, 3], [1, 3], '2/3'],
-        [[1, 3], [1, 6], '1/3'],
         [[3, 5], [2, 5], '3/5'],
+      ];
+      const hardPairs = [
+        [[1, 3], [1, 6], '1/3'],
         [[5, 8], [3, 8], '5/8'],
         [[2, 4], [3, 4], '3/4'],
+        [[3, 4], [5, 8], '3/4'],
+        [[2, 3], [3, 6], '2/3'],
       ];
-      const [f1, f2, bigger] = pairs[randInt(0, pairs.length - 1)];
+      const pool = lvl <= 4 ? easyPairs : easyPairs.concat(hardPairs);
+      const [f1, f2, bigger] = pool[randInt(0, pool.length - 1)];
       const s1 = `${f1[0]}/${f1[1]}`;
       const s2 = `${f2[0]}/${f2[1]}`;
       return {
@@ -160,11 +260,11 @@
       };
     },
 
-    fraction_of_num: (tier) => {
-      const den = tier === 1 ? 2 : randInt(2, 5);
-      const mult = randInt(2, 8);
+    fraction_of_num: (lvl) => {
+      const den = lvl <= 3 ? 2 : lvl <= 6 ? randInt(2, 4) : randInt(3, 6);
+      const mult = randInt(2, lvl <= 5 ? 6 : 10);
       const total = den * mult;
-      const num = den === 2 ? 1 : randInt(1, den - 1);
+      const num = den === 2 || lvl <= 4 ? 1 : randInt(1, den - 1);
       return {
         topicKey: 'fraction_of_num',
         topicLabel: 'Fractions',
@@ -176,39 +276,41 @@
       };
     },
 
-    perimeter_rect: (tier) => {
-      const w = randInt(2, tier === 1 ? 8 : 15);
-      const h = randInt(2, tier === 1 ? 8 : 15);
+    perimeter_rect: (lvl) => {
+      const max = lvl <= 3 ? 6 : lvl <= 6 ? 11 : 18;
+      const w = randInt(2, max);
+      const h = randInt(2, max);
       return {
         topicKey: 'perimeter_rect',
         topicLabel: 'Geometry',
         prompt: 'What is the PERIMETER (cm) of this rectangle?',
         answer: String(2 * (w + h)),
         type: 'number',
-        hint: `Add all 4 sides: ${w} + ${h} + ${w} + ${h}.`,
+        hint: `Perimeter = fence around all 4 sides: ${w} + ${h} + ${w} + ${h}.`,
         visual: { kind: 'rect', w, h, unit: 'cm', mode: 'perimeter' },
       };
     },
 
-    area_rect: (tier) => {
-      const w = randInt(2, tier === 1 ? 8 : 12);
-      const h = randInt(2, tier === 1 ? 8 : 12);
+    area_rect: (lvl) => {
+      const max = lvl <= 3 ? 6 : lvl <= 6 ? 10 : 14;
+      const w = randInt(2, max);
+      const h = randInt(2, max);
       return {
         topicKey: 'area_rect',
         topicLabel: 'Geometry',
         prompt: 'What is the AREA (m²) of this rectangle?',
         answer: String(w * h),
         type: 'number',
-        hint: `Area = width × height (${w} × ${h}).`,
+        hint: `Area = inside tiles = width × height (${w} × ${h}).`,
         visual: { kind: 'rect', w, h, unit: 'm', mode: 'area' },
       };
     },
 
-    multi_ops: (tier) => {
-      const a = randInt(20, tier === 1 ? 60 : 150);
-      const b = randInt(15, tier === 1 ? 50 : 120);
-      const isAdd = Math.random() < 0.5;
-      if (isAdd) {
+    multi_ops: (lvl) => {
+      const max = lvl <= 4 ? 65 : lvl <= 7 ? 140 : 280;
+      const a = randInt(20, max);
+      const b = randInt(15, max);
+      if (Math.random() < 0.5) {
         return {
           topicKey: 'multi_ops',
           topicLabel: 'Multi-Digit',
@@ -232,11 +334,12 @@
       };
     },
 
-    word_problem: (tier) => {
+    word_problem: (lvl) => {
+      const scaleMax = lvl <= 4 ? 6 : lvl <= 7 ? 9 : 12;
       const stories = [
         () => {
-          const bags = randInt(3, tier === 1 ? 5 : 9);
-          const perBag = randInt(3, tier === 1 ? 6 : 8);
+          const bags = randInt(3, scaleMax);
+          const perBag = randInt(3, scaleMax);
           return {
             prompt: `Shellby found ${bags} chests with ${perBag} shells each. How many shells in total?`,
             answer: String(bags * perBag),
@@ -244,8 +347,8 @@
           };
         },
         () => {
-          const total = randInt(24, 55);
-          const shared = randInt(8, 20);
+          const total = randInt(24, lvl <= 5 ? 55 : 120);
+          const shared = randInt(8, Math.floor(total * 0.6));
           return {
             prompt: `Ignipup baked ${total} cookies and gave ${shared} to Sproutling. How many are left?`,
             answer: String(total - shared),
@@ -253,8 +356,8 @@
           };
         },
         () => {
-          const teams = randInt(3, 6);
-          const mult = randInt(4, 9);
+          const teams = randInt(3, Math.min(8, scaleMax));
+          const mult = randInt(4, scaleMax);
           const total = teams * mult;
           return {
             prompt: `Lumowl has ${total} star berries to share equally among ${teams} friends. How many each?`,
@@ -275,10 +378,10 @@
       };
     },
 
-    percent_basic: () => {
-      const percents = [10, 20, 25, 50, 75];
+    percent_basic: (lvl) => {
+      const percents = lvl <= 4 ? [10, 50] : lvl <= 7 ? [10, 20, 25, 50] : [10, 20, 25, 30, 50, 75];
       const p = percents[randInt(0, percents.length - 1)];
-      const base = p === 25 || p === 75 ? randInt(1, 5) * 20 : randInt(1, 10) * 10;
+      const base = p === 25 || p === 75 ? randInt(1, 6) * 20 : randInt(2, 12) * 10;
       return {
         topicKey: 'percent_basic',
         topicLabel: 'Percentages',
@@ -290,38 +393,61 @@
       };
     },
 
-    order_ops: () => {
-      const a = randInt(2, 9);
-      const b = randInt(2, 6);
-      const c = randInt(2, 6);
+    order_ops: (lvl, opts) => {
+      const max = lvl <= 4 ? 5 : lvl <= 7 ? 8 : 11;
+      const a = randInt(2, max + 3);
+      const b = randInt(2, max);
+      const c = randInt(2, max);
+      const showBrackets = lvl <= 4 || opts.extraScaffold;
       return {
         topicKey: 'order_ops',
         topicLabel: 'Order of Ops',
-        prompt: `${a} + ${b} × ${c} = ?`,
+        prompt: showBrackets ? `${a} + [ ${b} × ${c} ] = ?` : `${a} + ${b} × ${c} = ?`,
         answer: String(a + b * c),
         type: 'number',
-        hint: `Multiply before adding! Do ${b} × ${c} first.`,
+        hint: `Always multiply BEFORE adding! First do ${b} × ${c} = ${b * c}, then + ${a}.`,
         visual: null,
       };
     },
   };
 
-  function getAdaptiveTier(baseTier, combo, misses) {
-    let tier = baseTier || 1;
-    if (combo >= 4) tier = Math.min(3, tier + 1);
-    else if (misses >= 2) tier = Math.max(1, tier - 1);
-    return tier;
+  function getAdaptiveTier(baseMicroLevel, combo, misses) {
+    let lvl = baseMicroLevel || 1;
+    if (combo >= 4) lvl = Math.min(10, lvl + 1);
+    else if (misses >= 2) lvl = Math.max(1, lvl - 1);
+    return lvl;
   }
 
-  function generateQuestion(topicList, tier = 1) {
+  function generateQuestion(topicList, microLevel = 1, opts = {}) {
     const list = topicList && topicList.length ? topicList : ['add_basic'];
     const key = list[randInt(0, list.length - 1)];
     const fn = TOPICS[key] || TOPICS.add_basic;
-    return fn(tier);
+    const q = fn(microLevel, opts);
+
+    // Training Wheels: Convert numeric questions into friendly 4-choice buttons on early stages!
+    if (opts.trainingWheels && q.type === 'number' && !isNaN(Number(q.answer))) {
+      q.type = 'choice';
+      q.choices = buildNumberChoices(Number(q.answer));
+    }
+    return q;
   }
 
   function renderVisualAidHtml(visual) {
     if (!visual) return '';
+
+    if (visual.kind === 'skip_count') {
+      const stones = visual.steps.map((n) => `<span class="skip-stone">${n}</span><span class="skip-arrow">→</span>`).join('');
+      return `<div class="visual-aid skip-row"><small style="color:var(--accent-gold);">+${visual.step}:</small> ${stones}<span class="skip-stone skip-q">?</span></div>`;
+    }
+
+    if (visual.kind === 'div_groups') {
+      const perGroup = Math.floor(visual.total / visual.groups);
+      let baskets = '';
+      for (let g = 0; g < visual.groups; g++) {
+        baskets += `<div class="div-basket">${'<span class="v-dot dot-a"></span>'.repeat(perGroup)}</div>`;
+      }
+      return `<div class="visual-aid div-baskets">${baskets}</div>`;
+    }
 
     if (visual.kind === 'dots_add') {
       const dotsA = '<span class="v-dot dot-a"></span>'.repeat(visual.a);

@@ -10,8 +10,58 @@
 
   const $ = (id) => document.getElementById(id);
 
+  function getEvoTier(stars = 1) {
+    return stars >= 5 ? 2 : stars >= 3 ? 1 : 0;
+  }
+
+  function initPixelUiIcons() {
+    const map = {
+      map: 'ui_map',
+      squad: 'ui_squad',
+      camp: 'ui_camp',
+      summon: 'ui_summon',
+      shop: 'ui_shop',
+      quests: 'ui_quests',
+    };
+    document.querySelectorAll('.nav-btn').forEach((btn) => {
+      const iconKey = map[btn.dataset.tab];
+      const ico = btn.querySelector('.nav-ico');
+      if (iconKey && ico) {
+        ico.innerHTML = `<img class="ui-px-ico" src="${Sprites.getSpriteDataUrl(iconKey, 2)}" alt="${btn.dataset.tab}" />`;
+      }
+    });
+    const gearBtn = $('btn-settings');
+    if (gearBtn) gearBtn.innerHTML = `<img class="ui-px-ico-sm" src="${Sprites.getSpriteDataUrl('ui_gear', 2)}" alt="Settings" />`;
+  }
+
+  let animFrame = 0;
+  function startSpriteAnimLoop() {
+    setInterval(() => {
+      animFrame = animFrame === 0 ? 1 : 0;
+      document.querySelectorAll('img[data-anim-key]').forEach((img) => {
+        const k = img.dataset.animKey;
+        const sc = Number(img.dataset.animScale) || 4;
+        const evo = Number(img.dataset.animEvo) || 0;
+        const sh = img.dataset.animShiny === '1';
+        img.src = Sprites.getSpriteDataUrl(k, sc, evo, sh, animFrame);
+      });
+    }, 550);
+  }
+
+  function spawnEmote(unitUid, emoji) {
+    const el = $(unitUid);
+    if (!el) return;
+    const span = document.createElement('span');
+    span.className = 'dq-emote';
+    span.textContent = emoji;
+    el.appendChild(span);
+    setTimeout(() => span.remove(), 900);
+  }
+
   function init() {
     bindEvents();
+    initPixelUiIcons();
+    startSpriteAnimLoop();
     renderHud();
     renderMap();
     renderSquad();
@@ -57,10 +107,51 @@
       SFX.click();
       switchTab('map');
     });
-    $('btn-close-picker').addEventListener('click', () => {
+
+    // Summon / Fusion sub-tabs
+    $('subtab-portal').addEventListener('click', () => {
       SFX.click();
-      $('stage-picker-modal').classList.add('hidden');
+      $('subtab-portal').classList.add('active');
+      $('subtab-fusion').classList.remove('active');
+      $('panel-portal').classList.remove('hidden');
+      $('panel-fusion').classList.add('hidden');
+      renderSummonState();
     });
+    $('subtab-fusion').addEventListener('click', () => {
+      SFX.click();
+      $('subtab-fusion').classList.add('active');
+      $('subtab-portal').classList.remove('active');
+      $('panel-fusion').classList.remove('hidden');
+      $('panel-portal').classList.add('hidden');
+      renderFusionLab();
+    });
+    $('btn-recycle-shards').addEventListener('click', handleRecycleShards);
+
+    // Camp Collect
+    $('btn-camp-collect').addEventListener('click', collectCampResources);
+
+    // Daily Check-In
+    $('btn-claim-checkin').addEventListener('click', claimDailyCheckIn);
+
+    // Save Backup Export / Copy / Import
+    $('btn-export-save').addEventListener('click', handleExportDownload);
+    $('btn-copy-save').addEventListener('click', handleCopySaveCode);
+    $('btn-import-save').addEventListener('click', handleImportSaveCode);
+
+    // Pre-Answer Hint & Finger Scratchpad
+    $('btn-math-hint').addEventListener('click', () => {
+      if (!battle || !battle.question) return;
+      SFX.click();
+      battle.usedHint = true;
+      $('math-hint').textContent = `💡 Hint: ${battle.question.hint} (No Crit bonus this turn)`;
+      $('math-hint').classList.remove('hidden');
+    });
+    $('btn-scratchpad').addEventListener('click', openScratchpad);
+    $('btn-close-pad').addEventListener('click', () => {
+      SFX.click();
+      $('scratchpad-modal').classList.add('hidden');
+    });
+    initScratchpadCanvas();
 
     $('btn-summon-one').addEventListener('click', () => handleSummon(1));
     $('btn-summon-ten').addEventListener('click', () => handleSummon(10));
@@ -123,7 +214,12 @@
 
     if (tab === 'map') renderMap();
     if (tab === 'squad') renderSquad();
-    if (tab === 'summon') renderSummonState();
+    if (tab === 'camp') renderCamp();
+    else stopCampLoop();
+    if (tab === 'summon') {
+      renderSummonState();
+      renderFusionLab();
+    }
     if (tab === 'shop') renderShop();
     if (tab === 'quests') renderQuestsAndJournal();
     if (tab === 'report') renderReportAndSlots();
@@ -145,11 +241,15 @@
     $('stat-acc').textContent = `${acc}%`;
     $('stat-streak').textContent = save.stats.bestStreak;
 
-    $('badge-summon').classList.toggle('hidden', save.gems < 50);
+    $('badge-summon').classList.toggle('hidden', save.gems < 60);
     const hasClaimableQuest = Data.DAILY_QUESTS.some(
       (q) => (save.daily[q.metric] || 0) >= q.goal && !save.daily.claimed[q.id]
     );
-    $('badge-quests').classList.toggle('hidden', !hasClaimableQuest);
+    const canCheckIn = save.checkIn.lastClaimDate !== Save.getTodayKey();
+    $('badge-quests').classList.toggle('hidden', !(hasClaimableQuest || canCheckIn));
+
+    const campPending = getCampPending();
+    $('badge-camp').classList.toggle('hidden', campPending.gold < 10 && campPending.candy < 1 && campPending.gems < 1);
   }
 
   // ==================== WORLD MAP & SEQUENTIAL UNLOCKING ====================
@@ -211,7 +311,7 @@
     // Render all 5 Biome Sections from Citadel (top) down to Meadow (bottom)
     let activeNodeEl = null;
     const regionsTopDown = Data.REGIONS.slice().reverse();
-    const SECTION_H = 1150; // Spacious vertical spacing for 50 readable stage nodes per biome
+    const SECTION_H = 3100; // Spacious ~60px per stage so nodes never crowd or overlap!
 
     regionsTopDown.forEach((region) => {
       const clearedCount = region.stages.filter((s) => (save.clearedStages[s.id] || 0) > 0).length;
@@ -233,11 +333,11 @@
         const stars = save.clearedStages[st.id] || 0;
         const isSelected = selectedMapStage.stageId === st.id;
 
-        const yPx = SECTION_H - 46 - (idx / 49) * (SECTION_H - 110);
-        const xPct = 50 + Math.sin(idx * 0.72) * 27;
+        const yPx = SECTION_H - 72 - (idx / 49) * (SECTION_H - 184);
+        const xPct = 50 + Math.sin(idx * 0.72) * 26.25;
 
         const node = document.createElement('button');
-        node.className = `scroll-stage-node ${stars > 0 ? 'cleared' : ''} ${st.isBoss ? 'boss-node' : ''} ${isSelected ? 'selected' : ''} ${unlocked ? '' : 'locked'}`;
+        node.className = `scroll-stage-node biome-${region.id} ${stars > 0 ? 'cleared' : ''} ${st.isBoss ? 'boss-node' : ''} ${isSelected ? 'selected' : ''} ${unlocked ? '' : 'locked'}`;
         node.style.left = `${xPct}%`;
         node.style.top = `${yPx}px`;
         node.disabled = !unlocked;
@@ -261,8 +361,7 @@
           node.addEventListener('click', () => {
             SFX.click();
             if (isSelected) {
-              if (st.isBoss && st.bossBanter) showBossBanter(region, st);
-              else startBattle(region, st.id);
+              launchStageWithIntro(region, st);
             } else {
               selectedMapStage = { regionId: region.id, stageId: st.id };
               renderMap();
@@ -276,10 +375,15 @@
           activeNodeEl = node;
           const leadId = save.squad[0] || 'flame_pup';
           const leadOwned = save.roster[leadId];
-          const evolved = leadOwned ? leadOwned.stars >= 3 : false;
+          const evo = leadOwned ? getEvoTier(leadOwned.stars) : 0;
+          const sh = leadOwned ? !!leadOwned.shiny : false;
           const heroPin = document.createElement('img');
           heroPin.className = 'pixel-sprite map-hero-pin';
-          heroPin.src = Sprites.getSpriteDataUrl(leadId, 4, evolved);
+          heroPin.dataset.animKey = leadId;
+          heroPin.dataset.animScale = '4';
+          heroPin.dataset.animEvo = String(evo);
+          heroPin.dataset.animShiny = sh ? '1' : '0';
+          heroPin.src = Sprites.getSpriteDataUrl(leadId, 4, evo, sh, animFrame);
           heroPin.style.left = `${xPct}%`;
           heroPin.style.top = `${yPx}px`;
           section.appendChild(heroPin);
@@ -301,21 +405,24 @@
     const stars = save.clearedStages[stage.id] || 0;
     const starText = stars > 0 ? '★'.repeat(stars) + '☆'.repeat(3 - stars) : 'New Stage!';
 
+    const avgSquadLv = Math.round(
+      save.squad.reduce((sum, id) => sum + ((save.roster[id] && save.roster[id].level) || 1), 0) / Math.max(1, save.squad.length)
+    );
+    const recLv = stage.recLevel || 1;
+    const lvColor = avgSquadLv >= recLv ? '#4ade80' : '#fb923c';
+    const waveTag = stage.waves > 1 ? ' • 2 Waves' : '';
+
     const bar = $('selected-stage-bar');
     bar.innerHTML = `
       <div class="selected-stage-info">
         <h3>${region.name} — ${stage.name}</h3>
-        <div class="muted">${region.gradeLabel} • ${starText} • ${stage.rewards.gold}● ${stage.rewards.gems}◆ ${stage.rewards.xpCandy}★</div>
+        <div class="muted">${region.gradeLabel} • <strong style="color:${lvColor}">Rec. Lv.${recLv}</strong>${waveTag} • ${starText} • ${stage.rewards.gold}● ${stage.rewards.gems}◆ ${stage.rewards.xpCandy}★</div>
       </div>
       <button id="btn-enter-stage" class="pixel-btn btn-primary btn-large">⚔️ Battle!</button>
     `;
     $('btn-enter-stage').addEventListener('click', () => {
       SFX.click();
-      if (stage.isBoss && stage.bossBanter) {
-        showBossBanter(region, stage);
-      } else {
-        startBattle(region, stage.id);
-      }
+      launchStageWithIntro(region, stage);
     });
 
     // Auto-scroll smoothly to current selected stage
@@ -323,6 +430,24 @@
       setTimeout(() => {
         activeNodeEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
       }, 30);
+    }
+  }
+
+  function launchStageWithIntro(region, stage) {
+    if (stage.conceptTip) {
+      $('concept-tip-title').textContent = `💡 Math Trick: ${stage.conceptTip.title}`;
+      $('concept-tip-text').textContent = stage.conceptTip.text;
+      $('concept-tip-modal').classList.remove('hidden');
+      $('btn-concept-tip-go').onclick = () => {
+        SFX.click();
+        $('concept-tip-modal').classList.add('hidden');
+        if (stage.isBoss && stage.bossBanter) showBossBanter(region, stage);
+        else startBattle(region, stage.id);
+      };
+    } else if (stage.isBoss && stage.bossBanter) {
+      showBossBanter(region, stage);
+    } else {
+      startBattle(region, stage.id);
     }
   }
 
@@ -410,7 +535,35 @@
   function renderSquad() {
     const ownedCount = Object.keys(save.roster).length;
     const totalCount = Object.keys(Data.CRITTERS).length;
-    $('roster-count-badge').textContent = `${ownedCount} / ${totalCount} Collected`;
+    $('roster-count-badge').textContent = `${ownedCount} / ${totalCount}`;
+
+    // Collection Milestones Bar
+    const mBar = $('milestones-bar');
+    mBar.innerHTML = `<strong style="white-space:nowrap;font-size:12px;">🎁 Milestones:</strong>`;
+    Data.COLLECTION_MILESTONES.forEach((m) => {
+      const claimed = !!save.milestonesClaimed[m.count];
+      const ready = !claimed && ownedCount >= m.count;
+      const pill = document.createElement('button');
+      pill.className = `milestone-pill ${ready ? 'ready' : ''} ${claimed ? 'claimed' : ''}`;
+      pill.disabled = !ready;
+      pill.textContent = claimed
+        ? `${m.count} ✓`
+        : ready
+          ? `Claim ${m.count}! (+${m.rewardGems}◆)`
+          : `${m.count} (${m.rewardGems}◆)`;
+      if (ready) {
+        pill.addEventListener('click', () => {
+          SFX.victory();
+          save.milestonesClaimed[m.count] = true;
+          save.gems += m.rewardGems;
+          save.gold += m.rewardGold;
+          Save.writeSave(save);
+          renderHud();
+          renderSquad();
+        });
+      }
+      mBar.appendChild(pill);
+    });
 
     const synergy = Data.computeSquadSynergies(save.squad);
     const synBar = $('synergy-bar');
@@ -423,12 +576,12 @@
       .map((id) => {
         const owned = save.roster[id];
         const relicId = save.equippedRelics[id] || null;
-        const stats = Data.getCritterStats(id, owned.level, owned.stars, relicId, synergy);
+        const stats = Data.getCritterStats(id, owned.level, owned.stars, relicId, synergy, owned.shiny);
         return `
           <div class="squad-slot">
-            <img class="pixel-sprite critter-sprite-sm" src="${Sprites.getSpriteDataUrl(id, 4, stats.evolved)}" alt="${stats.name}" />
+            <img class="pixel-sprite critter-sprite-sm" src="${Sprites.getSpriteDataUrl(id, 4, stats.evolved, owned.shiny)}" alt="${stats.name}" />
             <div>
-              <div class="critter-name">${stats.name}</div>
+              <div class="critter-name">${stats.name}${owned.shiny ? ' ✨' : ''}</div>
               <div class="critter-stats">Lv.${stats.level} ${'★'.repeat(stats.stars)}</div>
             </div>
           </div>
@@ -492,19 +645,24 @@
         `;
       } else {
         const equippedId = save.equippedRelics[base.id] || '';
-        const stats = Data.getCritterStats(base.id, owned.level, owned.stars, equippedId || null);
+        const stats = Data.getCritterStats(base.id, owned.level, owned.stars, equippedId || null, null, owned.shiny);
         const canStarUp = owned.shards >= 10 && owned.stars < 5;
+        const lvlCost = Data.getLevelUpCost(owned.level);
+        const canLevel = save.xpCandy >= lvlCost.candy && save.gold >= lvlCost.gold;
         const relicOptions = (save.relicsOwned || [])
           .map((rId) => `<option value="${rId}" ${equippedId === rId ? 'selected' : ''}>${Data.RELICS[rId].name}</option>`)
           .join('');
         card.innerHTML = `
           <div class="critter-top">
-            <img class="pixel-sprite critter-sprite-sm" src="${Sprites.getSpriteDataUrl(base.id, 4, stats.evolved)}" alt="${base.name}" />
+            <span class="portrait-frame portrait-${base.rarity} ${owned.shiny ? 'portrait-shiny' : ''}">
+              <img class="pixel-sprite critter-sprite-sm" src="${Sprites.getSpriteDataUrl(base.id, 4, getEvoTier(owned.stars), owned.shiny, 0)}" alt="${base.name}" />
+            </span>
             <div>
-              <div class="critter-name">${base.name}${stats.evolved ? ' 👑' : ''}</div>
+              <div class="critter-name">${base.name}${owned.stars >= 5 ? ' 🌟' : stats.evolved ? ' 👑' : ''}</div>
               <div class="badge-row">
                 <span class="el-badge" style="background:${el.color}">${el.label}</span>
                 <span class="rarity-pill" style="background:${rarityColor}">${base.rarity}</span>
+                ${owned.shiny ? '<span class="shiny-badge">✨ SHINY</span>' : ''}
               </div>
             </div>
           </div>
@@ -523,8 +681,11 @@
             <button class="pixel-btn btn-small ${inSquad ? 'btn-danger' : 'btn-primary'}" data-toggle="${base.id}">
               ${inSquad ? 'Remove' : 'Add'}
             </button>
-            <button class="pixel-btn btn-small btn-gold" data-feed="${base.id}" ${save.xpCandy < 1 ? 'disabled' : ''}>
-              +Lv (1★)
+            <button class="pixel-btn btn-small btn-gold" data-feed="${base.id}" ${!canLevel ? 'disabled' : ''}>
+              +1 Lv (${lvlCost.candy}★ ${lvlCost.gold}●)
+            </button>
+            <button class="pixel-btn btn-small btn-gold" data-feed5="${base.id}" ${!canLevel ? 'disabled' : ''}>
+              +5 Lv
             </button>
             ${canStarUp ? `<button class="pixel-btn btn-small btn-primary" data-star="${base.id}">Star Up!</button>` : ''}
           </div>
@@ -544,13 +705,33 @@
           toggleSquadMember(base.id);
         });
         card.querySelector('[data-feed]')?.addEventListener('click', () => {
-          if (save.xpCandy < 1) return;
+          const c = Data.getLevelUpCost(owned.level);
+          if (save.xpCandy < c.candy || save.gold < c.gold) return;
           SFX.heal();
-          save.xpCandy -= 1;
+          save.xpCandy -= c.candy;
+          save.gold -= c.gold;
           owned.level += 1;
           Save.writeSave(save);
           renderHud();
           renderSquad();
+        });
+        card.querySelector('[data-feed5]')?.addEventListener('click', () => {
+          let leveled = 0;
+          for (let step = 0; step < 5; step++) {
+            const c = Data.getLevelUpCost(owned.level);
+            if (save.xpCandy >= c.candy && save.gold >= c.gold) {
+              save.xpCandy -= c.candy;
+              save.gold -= c.gold;
+              owned.level += 1;
+              leveled++;
+            } else break;
+          }
+          if (leveled > 0) {
+            SFX.heal();
+            Save.writeSave(save);
+            renderHud();
+            renderSquad();
+          }
         });
         card.querySelector('[data-star]')?.addEventListener('click', () => {
           if (owned.shards < 10) return;
@@ -579,31 +760,149 @@
     renderSquad();
   }
 
-  // ==================== SUMMON PORTAL (1x & 10x) ====================
+  // ==================== CRITTER CAMP / PIXEL SANCTUARY ====================
 
-  function renderSummonState() {
-    $('btn-summon-one').disabled = save.gems < 50;
-    $('btn-summon-ten').disabled = save.gems < 450;
+  let campTimer = null;
+  const CAMP_QUOTES = ['Let’s do math!', 'So sunny!', 'Yummy candy!', 'Ready to battle!', 'Math is fun!', 'Shiny hunting!'];
+
+  function getCampPending() {
+    const now = Date.now();
+    const last = (save.camp && save.camp.lastCollectMs) || now;
+    const mins = Math.max(0, Math.min(480, (now - last) / 60000)); // Cap at 8 hours
+    const countBoost = 1 + Math.min(2, Object.keys(save.roster).length * 0.03);
+    return {
+      gold: Math.floor(mins * 0.6 * countBoost),
+      candy: Math.floor((mins / 20) * countBoost),
+      gems: Math.floor((mins / 30) * countBoost),
+      mins: Math.floor(mins),
+    };
   }
 
-  function handleSummon(count) {
-    const cost = count === 10 ? 450 : 50;
+  function stopCampLoop() {
+    if (campTimer) {
+      clearInterval(campTimer);
+      campTimer = null;
+    }
+  }
+
+  function renderCamp() {
+    stopCampLoop();
+    const yard = $('camp-yard');
+    yard.style.backgroundImage = `url(${Sprites.getCampBackdrop()})`;
+    yard.innerHTML = '';
+
+    const ownedIds = Object.keys(save.roster);
+    const campers = ownedIds.slice(0, 5);
+
+    const camperEls = campers.map((id, i) => {
+      const owned = save.roster[id];
+      const div = document.createElement('div');
+      div.className = 'camp-critter';
+      div.style.left = `${18 + i * 16}%`;
+      div.style.top = `${66 + (i % 2) * 14}%`;
+      div.innerHTML = `
+        <span class="camp-bubble hidden"></span>
+        <img class="pixel-sprite" data-anim-key="${id}" data-anim-scale="4" data-anim-evo="${getEvoTier(owned.stars)}" data-anim-shiny="${owned.shiny ? '1' : '0'}" src="${Sprites.getSpriteDataUrl(id, 4, getEvoTier(owned.stars), owned.shiny, animFrame)}" alt="${id}" />
+      `;
+      yard.appendChild(div);
+      return div;
+    });
+
+    function wanderCampers() {
+      camperEls.forEach((el) => {
+        el.style.left = `${12 + Math.random() * 76}%`;
+        el.style.top = `${56 + Math.random() * 34}%`;
+        const b = el.querySelector('.camp-bubble');
+        if (Math.random() < 0.35) {
+          b.textContent = CAMP_QUOTES[Math.floor(Math.random() * CAMP_QUOTES.length)];
+          b.classList.remove('hidden');
+        } else {
+          b.classList.add('hidden');
+        }
+      });
+      updateCampStations();
+    }
+
+    function updateCampStations() {
+      const p = getCampPending();
+      $('camp-stations').innerHTML = `
+        <div class="camp-station-card"><strong>⛏️ Gold Mine</strong><span>Ready: <strong>${p.gold} ●</strong></span></div>
+        <div class="camp-station-card"><strong>🧁 Candy Bakery</strong><span>Ready: <strong>${p.candy} ★</strong></span></div>
+        <div class="camp-station-card"><strong>⛲ Gem Fountain</strong><span>Ready: <strong>${p.gems} ◆</strong></span></div>
+      `;
+      $('btn-camp-collect').disabled = p.gold < 1 && p.candy < 1 && p.gems < 1;
+    }
+
+    updateCampStations();
+    campTimer = setInterval(wanderCampers, 2600);
+  }
+
+  function collectCampResources() {
+    const p = getCampPending();
+    if (p.gold < 1 && p.candy < 1 && p.gems < 1) return;
+    SFX.victory();
+    save.gold += p.gold;
+    save.xpCandy += p.candy;
+    save.gems += p.gems;
+    save.camp.lastCollectMs = Date.now();
+    Save.writeSave(save);
+    renderHud();
+    renderCamp();
+  }
+
+  // ==================== SUMMON PORTAL (PITY + SHINY) & FUSION LAB ====================
+
+  function renderSummonState() {
+    $('btn-summon-one').disabled = save.gems < 60;
+    $('btn-summon-ten').disabled = save.gems < 550;
+    const p = save.pity || { epic: 0, mythic: 0 };
+    $('pity-bar').innerHTML = `
+      <span class="pity-pill">Epic+ Pity: ${p.epic}/10</span>
+      <span class="pity-pill">Legendary/Mythic Pity: ${p.mythic}/50</span>
+    `;
+  }
+
+  function grantSummonedCritter(picked, shinyChance = 0.05) {
+    const isShiny = Math.random() < shinyChance;
+    const isNew = !save.roster[picked.id];
+    if (isNew) {
+      save.roster[picked.id] = { level: 1, stars: 1, shards: 0, shiny: isShiny };
+    } else {
+      save.roster[picked.id].shards += 10;
+      if (isShiny && !save.roster[picked.id].shiny) {
+        save.roster[picked.id].shiny = true;
+      }
+    }
+    return { picked, isNew, isShiny };
+  }
+
+  function handleSummon(count, forcedMinRarity = null, free = false) {
+    const cost = free ? 0 : (count === 10 ? 550 : 60);
     if (save.gems < cost) return;
     save.gems -= cost;
     SFX.summon();
 
     const results = [];
     for (let i = 0; i < count; i++) {
-      // 10th pull in a 10x guarantees Rare+
-      const minRarity = count === 10 && i === 9 ? 'Rare' : null;
-      const picked = Data.rollSummonCritter(minRarity);
-      const isNew = !save.roster[picked.id];
-      if (isNew) {
-        save.roster[picked.id] = { level: 1, stars: 1, shards: 0 };
-      } else {
-        save.roster[picked.id].shards += 10;
+      save.pity.epic = (save.pity.epic || 0) + 1;
+      save.pity.mythic = (save.pity.mythic || 0) + 1;
+
+      let minRarity = forcedMinRarity;
+      if (save.pity.mythic >= 50) {
+        minRarity = 'Legendary';
+      } else if (save.pity.epic >= 10 || (count === 10 && i === 9)) {
+        minRarity = minRarity || 'Epic';
       }
-      results.push({ picked, isNew });
+
+      const picked = Data.rollSummonCritter(minRarity);
+      if (picked.rarity === 'Legendary' || picked.rarity === 'Mythic') {
+        save.pity.mythic = 0;
+        save.pity.epic = 0;
+      } else if (picked.rarity === 'Epic') {
+        save.pity.epic = 0;
+      }
+
+      results.push(grantSummonedCritter(picked, 0.05));
     }
 
     Save.writeSave(save);
@@ -612,15 +911,14 @@
 
     const showcase = $('summon-showcase');
     if (count === 1) {
-      const { picked, isNew } = results[0];
+      const { picked, isNew, isShiny } = results[0];
       const rColor = Data.RARITY_STYLES[picked.rarity].color;
       showcase.innerHTML = `
-        <img class="pixel-sprite" style="width:84px;height:84px;animation:popIn 0.3s ease;" src="${Sprites.getSpriteDataUrl(picked.id, 6, false)}" alt="${picked.name}" />
-        <div class="critter-name">${picked.name} <span class="rarity-pill" style="background:${rColor}">${picked.rarity}</span></div>
+        <img class="pixel-sprite" style="width:84px;height:84px;animation:popIn 0.3s ease;" src="${Sprites.getSpriteDataUrl(picked.id, 6, false, isShiny)}" alt="${picked.name}" />
+        <div class="critter-name">${picked.name} <span class="rarity-pill" style="background:${rColor}">${picked.rarity}</span> ${isShiny ? '<span class="shiny-badge">✨ SHINY!</span>' : ''}</div>
         <p>${isNew ? '🎉 NEW CRITTER UNLOCKED!' : '✨ Duplicate! +10 Shards gained!'}</p>
       `;
     } else {
-      // Animated 10x Portal Swirl + Sequential Card Reveal
       $('btn-summon-one').disabled = true;
       $('btn-summon-ten').disabled = true;
       showcase.innerHTML = `
@@ -630,15 +928,15 @@
       setTimeout(() => {
         showcase.innerHTML = `<div class="ten-pull-grid" id="ten-pull-grid"></div>`;
         const gridEl = $('ten-pull-grid');
-        results.forEach(({ picked, isNew }, idx) => {
+        results.forEach(({ picked, isNew, isShiny }, idx) => {
           setTimeout(() => {
-            if (picked.rarity === 'Legendary' || picked.rarity === 'Epic') SFX.crit();
+            if (picked.rarity === 'Mythic' || picked.rarity === 'Legendary' || picked.rarity === 'Epic' || isShiny) SFX.crit();
             else SFX.click();
             const tile = document.createElement('div');
             tile.className = `pull-tile rarity-${picked.rarity}`;
             tile.innerHTML = `
-              <img class="pixel-sprite" style="width:48px;height:48px;" src="${Sprites.getSpriteDataUrl(picked.id, 4, false)}" alt="${picked.name}" />
-              <strong>${picked.name}</strong>
+              <img class="pixel-sprite" style="width:48px;height:48px;" src="${Sprites.getSpriteDataUrl(picked.id, 4, false, isShiny)}" alt="${picked.name}" />
+              <strong>${picked.name}${isShiny ? ' ✨' : ''}</strong>
               <span>${picked.rarity}</span>
               <span>${isNew ? '🎉 NEW!' : '+10 Shards'}</span>
             `;
@@ -648,6 +946,67 @@
         });
       }, 450);
     }
+  }
+
+  function renderFusionLab() {
+    $('hud-ushards').textContent = save.universalShards || 0;
+    const grid = $('fusion-recipes');
+    grid.innerHTML = '';
+
+    Data.FUSION_RECIPES.forEach((rec) => {
+      const canFuse = (save.universalShards || 0) >= rec.shards && save.gold >= rec.gold;
+      const card = document.createElement('div');
+      card.className = 'fusion-card';
+      card.innerHTML = `
+        <strong>⚗️ ${rec.label}</strong>
+        <span class="muted">Shiny Chance: ${Math.round(rec.shinyChance * 100)}%</span>
+        <button class="pixel-btn btn-small btn-primary" ${!canFuse ? 'disabled' : ''}>
+          Fuse (${rec.shards} ✨ + ${rec.gold} ●)
+        </button>
+      `;
+      card.querySelector('button').addEventListener('click', () => handleFuse(rec));
+      grid.appendChild(card);
+    });
+  }
+
+  function handleRecycleShards() {
+    let recycled = 0;
+    Object.values(save.roster).forEach((entry) => {
+      if (entry.shards >= 10) {
+        const take = entry.shards;
+        entry.shards = 0;
+        recycled += take;
+      }
+    });
+    if (recycled === 0) {
+      $('fusion-result').innerHTML = `<p class="muted">No spare shards (10+) to recycle yet. Summon duplicates first!</p>`;
+      return;
+    }
+    SFX.correct();
+    save.universalShards = (save.universalShards || 0) + recycled;
+    Save.writeSave(save);
+    renderFusionLab();
+    $('fusion-result').innerHTML = `<p>♻️ Recycled <strong>+${recycled} Universal Shards ✨</strong>!</p>`;
+  }
+
+  function handleFuse(rec) {
+    if ((save.universalShards || 0) < rec.shards || save.gold < rec.gold) return;
+    save.universalShards -= rec.shards;
+    save.gold -= rec.gold;
+    SFX.summon();
+
+    const picked = Data.rollSummonCritter(rec.minRarity);
+    const { isNew, isShiny } = grantSummonedCritter(picked, rec.shinyChance);
+    Save.writeSave(save);
+    renderHud();
+    renderFusionLab();
+
+    const rColor = Data.RARITY_STYLES[picked.rarity].color;
+    $('fusion-result').innerHTML = `
+      <img class="pixel-sprite" style="width:72px;height:72px;animation:popIn 0.3s ease;" src="${Sprites.getSpriteDataUrl(picked.id, 5, false, isShiny)}" alt="${picked.name}" />
+      <div class="critter-name">${picked.name} <span class="rarity-pill" style="background:${rColor}">${picked.rarity}</span> ${isShiny ? '<span class="shiny-badge">✨ SHINY!</span>' : ''}</div>
+      <p>${isNew ? '🎉 Fused a NEW Critter!' : '✨ Fused duplicate (+10 Shards)!'}</p>
+    `;
   }
 
   // ==================== GOLD SHOP ====================
@@ -710,9 +1069,62 @@
     setTimeout(() => toast.classList.add('hidden'), 1800);
   }
 
-  // ==================== DAILY QUESTS & MISTAKE JOURNAL ====================
+  // ==================== 7-DAY CHECK-IN, QUESTS & MISTAKE JOURNAL ====================
+
+  function renderCheckInCalendar() {
+    const today = Save.getTodayKey();
+    const ci = save.checkIn || { streak: 0, dayIndex: 0, lastClaimDate: null };
+    const claimedToday = ci.lastClaimDate === today;
+
+    $('checkin-streak').textContent = ci.streak || 0;
+    const claimBtn = $('btn-claim-checkin');
+    claimBtn.disabled = claimedToday;
+    claimBtn.textContent = claimedToday ? 'Claimed Today ✓' : `Claim Day ${(ci.dayIndex % 7) + 1}!`;
+
+    const grid = $('checkin-calendar');
+    grid.innerHTML = Data.CHECKIN_REWARDS.map((r, idx) => {
+      const currentIdx = ci.dayIndex % 7;
+      const isPast = idx < currentIdx || (claimedToday && idx === currentIdx);
+      const isToday = !claimedToday && idx === currentIdx;
+      return `
+        <div class="checkin-day ${isPast ? 'claimed' : ''} ${isToday ? 'today' : ''}">
+          <strong>Day ${r.day}</strong>
+          <span>${r.label}</span>
+          <small>${isPast ? '✓' : isToday ? 'TODAY' : ''}</small>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function claimDailyCheckIn() {
+    const today = Save.getTodayKey();
+    const ci = save.checkIn || { streak: 0, dayIndex: 0, lastClaimDate: null };
+    if (ci.lastClaimDate === today) return;
+
+    const reward = Data.CHECKIN_REWARDS[ci.dayIndex % 7];
+    SFX.victory();
+    if (reward.gold) save.gold += reward.gold;
+    if (reward.gems) save.gems += reward.gems;
+    if (reward.xpCandy) save.xpCandy += reward.xpCandy;
+    if (reward.hpPotion) save.inventory.hpPotion = (save.inventory.hpPotion || 0) + reward.hpPotion;
+    if (reward.shieldCharm) save.inventory.shieldCharm = (save.inventory.shieldCharm || 0) + reward.shieldCharm;
+
+    ci.streak = (ci.streak || 0) + 1;
+    ci.dayIndex = (ci.dayIndex + 1) % 7;
+    ci.lastClaimDate = today;
+    save.checkIn = ci;
+    Save.writeSave(save);
+    renderHud();
+    renderCheckInCalendar();
+
+    if (reward.freeEpicPull) {
+      switchTab('summon');
+      handleSummon(1, 'Epic', true);
+    }
+  }
 
   function renderQuestsAndJournal() {
+    renderCheckInCalendar();
     const qList = $('daily-quests-list');
     qList.innerHTML = '';
 
@@ -767,7 +1179,7 @@
             <span class="topic-pill">${m.topicLabel}</span>
             <strong style="margin-left:8px;">${m.prompt}</strong>
           </div>
-          <button class="pixel-btn btn-small btn-gold">Practice (+10 ◆)</button>
+          <button class="pixel-btn btn-small btn-gold">Practice (+8 ◆)</button>
         `;
         row.querySelector('button').addEventListener('click', () => openMistakeReview(m));
         mList.appendChild(row);
@@ -848,7 +1260,7 @@
     if (String(val).toLowerCase() === String(m.answer).toLowerCase()) {
       SFX.correct();
       save.mistakes = save.mistakes.filter((x) => x.id !== activeReviewId);
-      save.gems += 10;
+      save.gems += 8;
       save.daily.reviewed = (save.daily.reviewed || 0) + 1;
       Save.writeSave(save);
       renderHud();
@@ -859,7 +1271,123 @@
     }
   }
 
-  // ==================== SAVE SLOTS & PROGRESS REPORT ====================
+  // ==================== SAVE SLOTS, BACKUP & PROGRESS REPORT ====================
+
+  function handleExportDownload() {
+    SFX.click();
+    const json = Save.exportSaveJson(save);
+    const blob = new Blob([json], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `critter_quest_${save.slotId}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    $('backup-status').textContent = '✅ Backup file downloaded!';
+  }
+
+  function handleCopySaveCode() {
+    SFX.click();
+    const json = Save.exportSaveJson(save);
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(json).then(() => {
+        $('backup-status').textContent = '✅ Save code copied to clipboard!';
+      }).catch(() => {
+        prompt('Copy your Save Code below:', json);
+      });
+    } else {
+      prompt('Copy your Save Code below:', json);
+    }
+  }
+
+  function handleImportSaveCode() {
+    SFX.click();
+    const raw = prompt('Paste your Critter Quest Save Code (JSON):');
+    if (!raw || !raw.trim()) return;
+    try {
+      save = Save.importSaveJson(raw.trim(), Save.getActiveSlotId());
+      renderHud();
+      renderReportAndSlots();
+      $('backup-status').textContent = '✅ Save imported successfully!';
+      SFX.victory();
+    } catch (err) {
+      SFX.wrong();
+      $('backup-status').textContent = '❌ Invalid save code. Please check and try again.';
+    }
+  }
+
+  // ==================== FINGER SCRATCHPAD ====================
+
+  let padMode = 'pen';
+
+  function initScratchpadCanvas() {
+    const canvas = $('scratchpad-canvas');
+    const ctx = canvas.getContext('2d');
+    let drawing = false;
+
+    const getPos = (e) => {
+      const rect = canvas.getBoundingClientRect();
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      return {
+        x: ((clientX - rect.left) / rect.width) * canvas.width,
+        y: ((clientY - rect.top) / rect.height) * canvas.height,
+      };
+    };
+
+    const startDraw = (e) => {
+      e.preventDefault();
+      drawing = true;
+      const p = getPos(e);
+      ctx.beginPath();
+      ctx.moveTo(p.x, p.y);
+    };
+    const moveDraw = (e) => {
+      if (!drawing) return;
+      e.preventDefault();
+      const p = getPos(e);
+      ctx.lineCap = 'round';
+      ctx.lineWidth = padMode === 'erase' ? 18 : 4;
+      ctx.strokeStyle = padMode === 'erase' ? '#fffbeb' : '#1e1b4b';
+      ctx.lineTo(p.x, p.y);
+      ctx.stroke();
+    };
+    const endDraw = () => { drawing = false; };
+
+    canvas.addEventListener('mousedown', startDraw);
+    canvas.addEventListener('mousemove', moveDraw);
+    window.addEventListener('mouseup', endDraw);
+    canvas.addEventListener('touchstart', startDraw, { passive: false });
+    canvas.addEventListener('touchmove', moveDraw, { passive: false });
+    canvas.addEventListener('touchend', endDraw);
+
+    $('btn-pad-pen').addEventListener('click', () => {
+      SFX.click();
+      padMode = 'pen';
+      $('btn-pad-pen').classList.add('btn-gold');
+      $('btn-pad-erase').classList.remove('btn-gold');
+    });
+    $('btn-pad-erase').addEventListener('click', () => {
+      SFX.click();
+      padMode = 'erase';
+      $('btn-pad-erase').classList.add('btn-gold');
+      $('btn-pad-pen').classList.remove('btn-gold');
+    });
+    $('btn-pad-clear').addEventListener('click', () => {
+      SFX.click();
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+    });
+  }
+
+  function openScratchpad() {
+    SFX.click();
+    if (battle && battle.question) {
+      $('pad-question-preview').textContent = battle.question.prompt;
+    }
+    const canvas = $('scratchpad-canvas');
+    canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height);
+    $('scratchpad-modal').classList.remove('hidden');
+  }
 
   function renderReportAndSlots() {
     const slotsGrid = $('save-slots-grid');
@@ -937,13 +1465,43 @@
 
   // ==================== BATTLE SYSTEM ====================
 
-  function rollEnemyIntent(enemy) {
-    const isHeavy = Math.random() < 0.28;
+  function rollEnemyIntent(enemy, stageNum = 1) {
+    const roll = Math.random();
+    // Stages 16+ unlock Enemy Guard & Heal mechanics!
+    if (stageNum >= 16 && !enemy.isBoss) {
+      if (roll < 0.16) {
+        const amt = Math.round(enemy.maxHp * 0.2);
+        return { type: 'heal', amt, dmg: 0, label: `💚 Heal +${amt}` };
+      }
+      if (roll < 0.30) {
+        const amt = Math.round(enemy.atk * 1.3);
+        return { type: 'guard', amt, dmg: 0, label: `🛡️ Guard +${amt}` };
+      }
+    }
+    const isHeavy = roll > 0.72;
     return {
       type: isHeavy ? 'heavy' : 'attack',
       dmg: isHeavy ? Math.round(enemy.atk * 1.45) : enemy.atk,
       label: isHeavy ? `⚠️ Heavy ${Math.round(enemy.atk * 1.45)}` : `⚔️ ${enemy.atk}`,
     };
+  }
+
+  function createEnemyUnits(enemyIds, scale, stageNum) {
+    return enemyIds.map((eId, idx) => {
+      const base = Data.ENEMIES[eId];
+      const unit = {
+        uid: `enemy_${idx}`,
+        ...base,
+        maxHp: Math.round(base.hp * scale),
+        hp: Math.round(base.hp * scale),
+        atk: Math.round(base.atk * scale),
+        shield: 0,
+        mathShield: base.bossShield || 0,
+        status: { burn: 0, freeze: 0, defDown: 0 },
+      };
+      unit.intent = rollEnemyIntent(unit, stageNum);
+      return unit;
+    });
   }
 
   function startBattle(region, stageId, towerState = null) {
@@ -956,7 +1514,7 @@
     const allies = save.squad.map((id, idx) => {
       const owned = save.roster[id];
       const relicId = save.equippedRelics[id] || null;
-      const stats = Data.getCritterStats(id, owned.level, owned.stars, relicId, synergy);
+      const stats = Data.getCritterStats(id, owned.level, owned.stars, relicId, synergy, owned.shiny);
       const prevAlly = towerState && towerState.allies ? towerState.allies[idx] : null;
       return {
         uid: `ally_${idx}`,
@@ -964,27 +1522,21 @@
         hp: prevAlly ? Math.min(stats.maxHp, Math.max(15, prevAlly.hp + 20)) : stats.maxHp,
         shield: 0,
         cd: 0,
+        status: { atkUp: 0 },
       };
     });
 
-    const scale = towerState ? 1 + (towerState.floor - 1) * 0.16 : (stage.enemyScale || 1);
-    const enemies = stage.enemies.map((eId, idx) => {
-      const base = Data.ENEMIES[eId];
-      const unit = {
-        uid: `enemy_${idx}`,
-        ...base,
-        maxHp: Math.round(base.hp * scale),
-        hp: Math.round(base.hp * scale),
-        atk: Math.round(base.atk * scale),
-        mathShield: base.bossShield || 0,
-      };
-      unit.intent = rollEnemyIntent(unit);
-      return unit;
-    });
+    const scale = towerState ? 1 + (towerState.floor - 1) * 0.18 : (stage.enemyScale || 1);
+    const stageNum = stage.stageNum || 1;
+    const enemies = createEnemyUnits(stage.enemies, scale, stageNum);
 
     battle = {
       region,
       stage,
+      scale,
+      stageNum,
+      wave: 1,
+      totalWaves: stage.waves || 1,
       towerFloor: towerState ? towerState.floor : 0,
       allies,
       enemies,
@@ -992,6 +1544,7 @@
       targetIdx: 0,
       combo: 0,
       misses: 0,
+      usedHint: false,
       phase: 'pick',
       pendingMove: null,
       question: null,
@@ -1002,9 +1555,10 @@
     const arena = $('battle-arena');
     arena.style.backgroundImage = `url(${Sprites.getRegionBackdrop(region.id)})`;
     $('vfx-layer').innerHTML = '';
+    const waveSuffix = battle.totalWaves > 1 ? ` (Wave 1/${battle.totalWaves})` : '';
     $('battle-stage-name').textContent = towerState
       ? `🗼 Math Tower — Floor ${towerState.floor}`
-      : `${region.name} — ${stage.name}`;
+      : `${region.name} — ${stage.name}${waveSuffix}`;
     switchTab('battle');
     setBattleLog(towerState
       ? `Tower Floor ${towerState.floor}! ${allies[0].name}'s turn!`
@@ -1043,9 +1597,12 @@
       .map((u, idx) => {
         const pct = Math.max(0, Math.round((u.hp / u.maxHp) * 100));
         const active = battle.phase !== 'anim' && idx === battle.activeAllyIdx && u.hp > 0;
+        const statusHtml = u.status && u.status.atkUp > 0 ? `<div class="status-row"><span class="status-pill st-atkUp">⚔️+${u.status.atkUp}t</span></div>` : '';
         return `
           <div id="${u.uid}" class="dq-party-card ${active ? 'active-turn' : ''} ${u.hp <= 0 ? 'ko' : ''}">
-            <img class="pixel-sprite dq-party-sprite" src="${Sprites.getSpriteDataUrl(u.id, 4, u.evolved)}" alt="${u.name}" />
+            <span class="portrait-frame portrait-${u.rarity} ${u.shiny ? 'portrait-shiny' : ''}">
+              <img class="pixel-sprite dq-party-sprite" data-anim-key="${u.id}" data-anim-scale="4" data-anim-evo="${getEvoTier(u.stars)}" data-anim-shiny="${u.shiny ? '1' : '0'}" src="${Sprites.getSpriteDataUrl(u.id, 4, getEvoTier(u.stars), u.shiny, animFrame)}" alt="${u.name}" />
+            </span>
             <div class="unit-info">
               <div class="unit-name-row">
                 <span>${u.name}</span>
@@ -1053,6 +1610,7 @@
               </div>
               <div class="hp-bar-track"><div class="hp-bar-fill" style="width:${pct}%"></div></div>
               <div class="unit-sub">${Data.ELEMENTS[u.element].label} • ${u.cd > 0 ? `${u.cd}t wait` : 'Skill Ready!'}</div>
+              ${statusHtml}
             </div>
           </div>
         `;
@@ -1064,20 +1622,25 @@
       .map((u, idx) => {
         const pct = Math.max(0, Math.round((u.hp / u.maxHp) * 100));
         const targeted = idx === battle.targetIdx && u.hp > 0;
-        const intentBadge = u.hp > 0 ? `<span class="intent-pill">${u.intent.label}</span>` : '';
+        const intentBadge = u.hp > 0 ? `<span class="intent-pill">${u.status && u.status.freeze > 0 ? '❄️ Frozen' : u.intent.label}</span>` : '';
         const shieldBadge = u.mathShield > 0 && u.hp > 0 ? `<span class="boss-shield-pill">${u.mathShield}-Hit Shield</span>` : '';
+        const stPills = [];
+        if (u.status && u.status.burn > 0) stPills.push(`<span class="status-pill st-burn">🔥${u.status.burn}</span>`);
+        if (u.status && u.status.freeze > 0) stPills.push(`<span class="status-pill st-freeze">❄️${u.status.freeze}</span>`);
+        if (u.status && u.status.defDown > 0) stPills.push(`<span class="status-pill st-defDown">💔${u.status.defDown}</span>`);
         return `
           <div id="${u.uid}" class="dq-enemy-card ${u.isBoss ? 'is-boss' : ''} ${targeted ? 'targeted' : ''} ${u.hp <= 0 ? 'ko' : ''}" data-eidx="${idx}">
             <img class="pixel-sprite dq-enemy-sprite" src="${Sprites.getSpriteDataUrl(u.id, 6, false)}" alt="${u.name}" />
             <div class="dq-enemy-hud">
               <div class="unit-name-row">
                 <span>${u.name}</span>
-                <span>${u.hp}/${u.maxHp}</span>
+                <span>${u.hp}/${u.maxHp}${u.shield > 0 ? ` (+${u.shield})` : ''}</span>
               </div>
               <div class="hp-bar-track"><div class="hp-bar-fill" style="width:${pct}%"></div></div>
               <div class="unit-sub" style="justify-content:center;">
                 ${intentBadge} ${shieldBadge}
               </div>
+              ${stPills.length ? `<div class="status-row">${stPills.join('')}</div>` : ''}
             </div>
           </div>
         `;
@@ -1153,8 +1716,20 @@
     SFX.click();
     battle.pendingMove = moveType;
     battle.phase = 'math';
+    battle.usedHint = false;
     const adaptiveTier = MathEngine.getAdaptiveTier(battle.stage.tier, battle.combo, battle.misses);
-    battle.question = MathEngine.generateQuestion(battle.stage.topics, adaptiveTier);
+    const gentleHelper = battle.misses >= 2;
+    const qOpts = {
+      trainingWheels: !!battle.stage.trainingWheels || gentleHelper,
+      extraScaffold: !!battle.stage.trainingWheels || gentleHelper,
+    };
+    // Spiral Review stages pull missed questions from the student's Mistake Journal 35% of the time!
+    if (battle.stage.isSpiralReview && save.mistakes.length > 0 && Math.random() < 0.35) {
+      const m = save.mistakes[Math.floor(Math.random() * save.mistakes.length)];
+      battle.question = { ...m, topicLabel: `Review: ${m.topicLabel}` };
+    } else {
+      battle.question = MathEngine.generateQuestion(battle.stage.topics, adaptiveTier, qOpts);
+    }
     battle.questionStartMs = Date.now();
 
     const q = battle.question;
@@ -1201,7 +1776,7 @@
       if (battle.combo > save.stats.bestStreak) save.stats.bestStreak = battle.combo;
       if (battle.combo > (save.daily.bestStreak || 0)) save.daily.bestStreak = battle.combo;
 
-      const isCrit = elapsedSec <= 4.5 || battle.combo >= 3;
+      const isCrit = !battle.usedHint && (elapsedSec <= 4.5 || battle.combo >= 3);
       if (isCrit) SFX.crit();
       else SFX.correct();
       executePlayerMove(true, isCrit);
@@ -1310,25 +1885,59 @@
     const target = battle.enemies[battle.targetIdx];
     const moveType = battle.pendingMove;
 
-    const qualityMult = !isCorrect ? 0.45 : isCrit ? 1.4 : 1.0;
-    const prefix = !isCorrect ? 'Glancing! ' : isCrit ? 'CRIT! ' : '';
+    // Wrong answers now MISS (0 damage) so players must solve math instead of guessing!
+    if (!isCorrect) {
+      renderBattle();
+      spawnFloatText(target.uid, 'MISS!', '#94a3b8');
+      spawnEmote(active.uid, '💦');
+      setBattleLog(`${active.name} missed! Study the hint and get the next one!`);
+      setTimeout(() => {
+        if (!battle) return;
+        advanceTurn();
+      }, 750);
+      return;
+    }
+
+    const atkBuffMult = active.status && active.status.atkUp > 0 ? 1.25 : 1.0;
+    const qualityMult = (isCrit ? 1.4 : 1.0) * atkBuffMult;
+    const prefix = isCrit ? 'CRIT! ' : '';
     const elColor = Data.ELEMENTS[active.element].color;
+
+    // Critical hits interrupt an enemy's charged Heavy Attack!
+    if (isCrit && target && target.intent && target.intent.type === 'heavy') {
+      target.intent = { type: 'attack', dmg: target.atk, label: `⚔️ ${target.atk} (Interrupted!)` };
+      spawnFloatText(target.uid, 'INTERRUPTED!', '#38bdf8');
+    }
 
     const hitTargets = [];
     const healTargets = [];
 
+    const tryApplySkillStatus = (enemy) => {
+      if (!isCorrect || !enemy || enemy.hp <= 0) return;
+      if (active.element === 'fire') {
+        enemy.status.burn = 2;
+      } else if (active.element === 'water' && Math.random() < 0.55) {
+        enemy.status.freeze = 1;
+      } else if (active.element === 'nature') {
+        enemy.status.defDown = 2;
+      }
+    };
+
     if (moveType === 'skill') {
       active.cd = active.cooldown;
+      if (active.element === 'star' || active.skillType === 'heal_all') {
+        battle.allies.forEach((a) => { if (a.hp > 0) a.status.atkUp = 2; });
+      }
       if (active.skillType === 'heal_all') {
         SFX.heal();
         const healAmt = Math.round((active.atk * active.skillPower + 14) * qualityMult);
         battle.allies.forEach((a) => {
           if (a.hp > 0) {
             a.hp = Math.min(a.maxHp, a.hp + healAmt);
-            healTargets.push({ uid: a.uid, text: `+${healAmt}`, color: '#4ade80' });
+            healTargets.push({ uid: a.uid, text: `+${healAmt} ⚔️+`, color: '#4ade80' });
           }
         });
-        setBattleLog(`${prefix}${active.name} used ${active.skillName}! Squad healed +${healAmt} HP!`);
+        setBattleLog(`${prefix}${active.name} used ${active.skillName}! Healed +${healAmt} & boosted Squad ATK!`);
       } else if (active.skillType === 'shield_all') {
         SFX.heal();
         const shieldAmt = Math.round(24 * qualityMult);
@@ -1340,6 +1949,7 @@
         });
         const dmg = Math.round(active.atk * active.skillPower * qualityMult);
         const res = applyDamageToEnemy(target, active.element, dmg, isCorrect);
+        tryApplySkillStatus(target);
         hitTargets.push({ uid: target.uid, dmg: res.dmg, shieldMsg: res.shieldMsg });
         setBattleLog(`${prefix}${active.name} shielded the squad (+${shieldAmt}) & hit ${target.name}!`);
       } else if (active.skillType === 'dmg_all') {
@@ -1348,6 +1958,7 @@
           if (e.hp > 0) {
             const dmg = Math.round(active.atk * active.skillPower * qualityMult);
             const res = applyDamageToEnemy(e, active.element, dmg, isCorrect);
+            tryApplySkillStatus(e);
             hitTargets.push({ uid: e.uid, dmg: res.dmg, shieldMsg: res.shieldMsg });
           }
         });
@@ -1365,14 +1976,16 @@
           if (e.hp > 0) {
             const dmg = Math.round(active.atk * 1.3 * qualityMult);
             const res = applyDamageToEnemy(e, active.element, dmg, isCorrect);
+            tryApplySkillStatus(e);
             hitTargets.push({ uid: e.uid, dmg: res.dmg, shieldMsg: res.shieldMsg });
           }
         });
-        setBattleLog(`${prefix}${active.name} used ${active.skillName}! Healed squad & burned all enemies!`);
+        setBattleLog(`${prefix}${active.name} used ${active.skillName}! Healed squad & hit all enemies!`);
       } else {
         SFX.hit();
         const dmg = Math.round(active.atk * active.skillPower * qualityMult);
         const res = applyDamageToEnemy(target, active.element, dmg, isCorrect);
+        tryApplySkillStatus(target);
         hitTargets.push({ uid: target.uid, dmg: res.dmg, shieldMsg: res.shieldMsg });
         setBattleLog(`${prefix}${active.name} used ${active.skillName} on ${target.name} for ${res.dmg}!`);
       }
@@ -1393,6 +2006,7 @@
     healTargets.forEach((h) => {
       spawnFloatText(h.uid, h.text, h.color);
       spawnPixelVfx(h.uid, h.color);
+      spawnEmote(h.uid, '❤️');
     });
 
     hitTargets.forEach((h) => {
@@ -1404,15 +2018,39 @@
     });
 
     if (isCrit && isCorrect) {
+      spawnEmote(active.uid, '✨');
       $('battle-arena').classList.add('shake');
       setTimeout(() => $('battle-arena').classList.remove('shake'), 320);
+    }
+
+    function handleWaveClearedOrWin() {
+      if (battle.wave < battle.totalWaves && battle.stage.wave2Enemies) {
+        battle.wave += 1;
+        battle.enemies = createEnemyUnits(battle.stage.wave2Enemies, battle.scale, battle.stageNum);
+        battle.targetIdx = 0;
+        battle.activeAllyIdx = battle.allies.findIndex((a) => a.hp > 0);
+        battle.phase = 'pick';
+        // Breather heal (+15% maxHP) between waves
+        battle.allies.forEach((a) => {
+          if (a.hp > 0) {
+            const heal = Math.round(a.maxHp * 0.15);
+            a.hp = Math.min(a.maxHp, a.hp + heal);
+          }
+        });
+        SFX.summon();
+        $('battle-stage-name').textContent = `${battle.region.name} — ${battle.stage.name} (Wave ${battle.wave}/${battle.totalWaves})`;
+        setBattleLog(`⚠️ Wave ${battle.wave}/${battle.totalWaves}! Reinforcements arrive! Squad recovered +15% HP!`);
+        renderBattle();
+        return;
+      }
+      spawnConfetti();
+      setTimeout(() => endBattle(true, false), 650);
     }
 
     setTimeout(() => {
       if (!battle) return;
       if (battle.enemies.every((e) => e.hp <= 0)) {
-        spawnConfetti();
-        setTimeout(() => endBattle(true, false), 650);
+        handleWaveClearedOrWin();
         return;
       }
       if (battle.enemies[battle.targetIdx].hp <= 0) {
@@ -1424,7 +2062,8 @@
 
   function applyDamageToEnemy(enemy, atkElement, rawDmg, isCorrect) {
     const mult = Data.getElementMultiplier(atkElement, enemy.element);
-    let dmg = Math.max(1, Math.round(rawDmg * mult));
+    const defMult = enemy.status && enemy.status.defDown > 0 ? 1.25 : 1.0;
+    let dmg = Math.max(1, Math.round(rawDmg * mult * defMult));
     let shieldMsg = null;
 
     if (enemy.mathShield > 0) {
@@ -1433,6 +2072,12 @@
         shieldMsg = enemy.mathShield === 0 ? 'SHIELD BROKEN!' : 'SHIELD CRACK!';
       }
       dmg = Math.max(1, Math.round(dmg * 0.5));
+    }
+
+    if (enemy.shield > 0) {
+      const absorbed = Math.min(enemy.shield, dmg);
+      enemy.shield -= absorbed;
+      dmg -= absorbed;
     }
 
     enemy.hp = Math.max(0, enemy.hp - dmg);
@@ -1467,10 +2112,31 @@
       if (idx >= aliveEnemies.length) {
         battle.allies.forEach((a) => {
           if (a.cd > 0) a.cd -= 1;
+          if (a.status && a.status.atkUp > 0) a.status.atkUp -= 1;
         });
         battle.enemies.forEach((e) => {
-          if (e.hp > 0) e.intent = rollEnemyIntent(e);
+          if (e.hp > 0) {
+            if (e.status && e.status.defDown > 0) e.status.defDown -= 1;
+            e.intent = rollEnemyIntent(e, battle.stageNum);
+          }
         });
+        if (battle.enemies.every((e) => e.hp <= 0)) {
+          if (battle.wave < battle.totalWaves && battle.stage.wave2Enemies) {
+            battle.wave += 1;
+            battle.enemies = createEnemyUnits(battle.stage.wave2Enemies, battle.scale, battle.stageNum);
+            battle.targetIdx = 0;
+            battle.activeAllyIdx = battle.allies.findIndex((a) => a.hp > 0);
+            battle.phase = 'pick';
+            SFX.summon();
+            $('battle-stage-name').textContent = `${battle.region.name} — ${battle.stage.name} (Wave ${battle.wave}/${battle.totalWaves})`;
+            setBattleLog(`⚠️ Wave ${battle.wave}/${battle.totalWaves}! Reinforcements arrive!`);
+            renderBattle();
+            return;
+          }
+          spawnConfetti();
+          setTimeout(() => endBattle(true, false), 500);
+          return;
+        }
         const firstAlive = battle.allies.findIndex((a) => a.hp > 0);
         if (firstAlive === -1) {
           endBattle(false, false);
@@ -1484,9 +2150,57 @@
       }
 
       const enemy = aliveEnemies[idx++];
+      if (enemy.hp <= 0) {
+        stepEnemy();
+        return;
+      }
+
+      // Burn DoT damage at start of enemy's turn
+      if (enemy.status && enemy.status.burn > 0) {
+        const burnDmg = Math.max(4, Math.round(enemy.maxHp * 0.12));
+        enemy.hp = Math.max(0, enemy.hp - burnDmg);
+        enemy.status.burn -= 1;
+        spawnFloatText(enemy.uid, `🔥-${burnDmg}`, '#fb923c');
+        if (enemy.hp <= 0) {
+          setBattleLog(`${enemy.name} took ${burnDmg} Burn damage and fainted!`);
+          renderBattle();
+          setTimeout(stepEnemy, 550);
+          return;
+        }
+      }
+
+      // Freeze skips enemy turn!
+      if (enemy.status && enemy.status.freeze > 0) {
+        enemy.status.freeze -= 1;
+        setBattleLog(`❄️ ${enemy.name} is Frozen and skips its turn!`);
+        renderBattle();
+        setTimeout(stepEnemy, 600);
+        return;
+      }
       const aliveAllies = battle.allies.filter((a) => a.hp > 0);
       if (aliveAllies.length === 0) {
         endBattle(false, false);
+        return;
+      }
+
+      // Enemy Guard or Heal Intents (unlocked Stages 16+)
+      if (enemy.intent && enemy.intent.type === 'guard') {
+        enemy.shield = (enemy.shield || 0) + enemy.intent.amt;
+        SFX.heal();
+        setBattleLog(`🛡️ ${enemy.name} raises a Guard Shield (+${enemy.intent.amt})!`);
+        renderBattle();
+        spawnFloatText(enemy.uid, `+${enemy.intent.amt} 🛡️`, '#38bdf8');
+        setTimeout(stepEnemy, 650);
+        return;
+      }
+      if (enemy.intent && enemy.intent.type === 'heal') {
+        const lowest = battle.enemies.filter((e) => e.hp > 0).sort((a, b) => (a.hp / a.maxHp) - (b.hp / b.maxHp))[0] || enemy;
+        lowest.hp = Math.min(lowest.maxHp, lowest.hp + enemy.intent.amt);
+        SFX.heal();
+        setBattleLog(`💚 ${enemy.name} heals ${lowest.name} for +${enemy.intent.amt} HP!`);
+        renderBattle();
+        spawnFloatText(lowest.uid, `+${enemy.intent.amt}`, '#4ade80');
+        setTimeout(stepEnemy, 650);
         return;
       }
 
@@ -1513,6 +2227,7 @@
 
       spawnPixelVfx(target.uid, '#f43f5e');
       spawnFloatText(target.uid, `-${dmg}`, '#f43f5e');
+      if (dmg >= 25) spawnEmote(target.uid, '💢');
 
       setTimeout(stepEnemy, 700);
     }
@@ -1532,7 +2247,11 @@
 
     if (won) {
       SFX.victory();
-      const { gold, gems, xpCandy } = finished.stage.rewards;
+      const isRepeat = finished.towerFloor === 0 && (save.clearedStages[finished.stage.id] || 0) > 0;
+      const rewardObj = isRepeat && finished.stage.repeatRewards
+        ? finished.stage.repeatRewards
+        : finished.stage.rewards;
+      const { gold, gems, xpCandy } = rewardObj;
       save.gold += gold;
       save.gems += gems;
       save.xpCandy += xpCandy;

@@ -1250,86 +1250,304 @@
     };
   }
 
+  // Custom 16x16 Pixel UI Icons
+  Object.assign(PALETTES, {
+    ui_map:    { '.': null, K: '#1e1624', P: '#fde68a', D: '#d97706', G: '#22c55e', B: '#38bdf8', R: '#ef4444' },
+    ui_squad:  { '.': null, K: '#1e1624', O: '#fb923c', Y: '#fde047', P: '#f472b6', W: '#ffffff' },
+    ui_camp:   { '.': null, K: '#1e1624', R: '#ef4444', O: '#f97316', Y: '#fde047', B: '#92400e', G: '#22c55e' },
+    ui_summon: { '.': null, K: '#1a102e', P: '#c084fc', C: '#67e8f9', Y: '#fde047', W: '#ffffff' },
+    ui_shop:   { '.': null, K: '#1e1624', R: '#ef4444', W: '#ffffff', Y: '#facc15', B: '#92400e' },
+    ui_quests: { '.': null, K: '#1e1624', P: '#fef3c7', D: '#b45309', Y: '#facc15', R: '#ef4444' },
+    ui_gear:   { '.': null, K: '#111827', S: '#cbd5e1', D: '#64748b', W: '#ffffff' },
+    ui_sword:  { '.': null, K: '#111827', S: '#e2e8f0', W: '#ffffff', Y: '#facc15', B: '#92400e' },
+    ui_wand:   { '.': null, K: '#1a102e', B: '#92400e', Y: '#facc15', C: '#67e8f9', W: '#ffffff' },
+  });
+
+  Object.assign(GRIDS, {
+    ui_map: [
+      '................',
+      '..KKKKK..KKKKK..',
+      '.KPPPPPKKPPPPPK.',
+      '.KPGPPPKKPPBPPK.',
+      '.KPGGPPKKPBBPPK.',
+      '.KPPPPPRRPPBPPK.',
+      '.KPPDPPKKPPPPPK.',
+      '.KPPDPPKKPGGPPK.',
+      '.KPPPPPKKPGGPPK.',
+      '.KDDDDDKKDDDDDK.',
+      '..KKKKK..KKKKK..',
+      '................',
+      '................',
+      '................',
+      '................',
+      '................',
+    ],
+    ui_squad: [
+      '................',
+      '...KK......KK...',
+      '..KOOK....KOOK..',
+      '..KOOK....KOOK..',
+      '.KOOOO....OOOOK.',
+      '..KKKK....KKKK..',
+      '.....KKKKKK.....',
+      '...KKOOOOOOKK...',
+      '..KOOOOOOOOOOK..',
+      '..KOOYYYYYYOOK..',
+      '..KOOYYYYYYOOK..',
+      '...KKOOOOOOKK...',
+      '.....KKKKKK.....',
+      '................',
+      '................',
+      '................',
+    ],
+    ui_camp: [
+      '................',
+      '.......KK.......',
+      '......KRRK......',
+      '.....KRRRRK.....',
+      '....KRRYYRRK....',
+      '...KRRRYYRRRK...',
+      '..KRRRRYYRRRRK..',
+      '.KRRRRRKKRRRRRK.',
+      '.KRRRRKBBKRRRRK.',
+      '.KRRRRKBBKRRRRK.',
+      'KGGGGGGGGGGGGGGK',
+      '.KKKKKKKKKKKKKK.',
+      '................',
+      '................',
+      '................',
+      '................',
+    ],
+    ui_summon: [
+      '.......KK.......',
+      '......KYYK......',
+      '.....KYYYYK.....',
+      '....KYYWWYYK....',
+      '..KKKYYWWYYKKK..',
+      '.KYYYYWWWWYYYYK.',
+      'KYYYWWWWWWWWYYYK',
+      '.KYYYYWWWWYYYYK.',
+      '..KKKYYWWYYKKK..',
+      '....KYYWWYYK....',
+      '.....KYYYYK.....',
+      '......KYYK......',
+      '.......KK.......',
+      '................',
+      '................',
+      '................',
+    ],
+    ui_shop: [
+      '................',
+      '..KKKKKKKKKKKK..',
+      '.KRRWWRRWWRRWWK.',
+      'KRRWWRRWWRRWWWRK',
+      '.KKKKKKKKKKKKKK.',
+      '..KBBBBBBBBBBK..',
+      '..KBYYYYYYYYBK..',
+      '..KBYBBBBBBYBK..',
+      '..KBBBBBBBBBBK..',
+      '..KBBBBBBBBBBK..',
+      '..KKKKKKKKKKKK..',
+      '................',
+      '................',
+      '................',
+      '................',
+      '................',
+    ],
+    ui_quests: [
+      '...KKKKKKKKKK...',
+      '..KDDDDDDDDDDK..',
+      '..KPPPPPPPPPPK..',
+      '..KPDDPPPPPPPK..',
+      '..KPPPPDDDDPPK..',
+      '..KPDDPPPPPPPK..',
+      '..KPPPPDDDDPPK..',
+      '..KPPPPPYYPPPK..',
+      '..KPPPPYYYYPPK..',
+      '..KDDDDDDDDDDK..',
+      '...KKKKKKKKKK...',
+      '................',
+      '................',
+      '................',
+      '................',
+      '................',
+    ],
+    ui_gear: [
+      '......KKKK......',
+      '......KSSK......',
+      '..KK.KSSSSK.KK..',
+      '.KSSKKSSSSKKSSK.',
+      '..KSSSSSSSSSSK..',
+      '...KSSKKKKSSK...',
+      '.KKSSK....KSSKK.',
+      '.KSSSK....KSSSK.',
+      '.KKSSK....KSSKK.',
+      '...KSSKKKKSSK...',
+      '..KSSSSSSSSSSK..',
+      '.KSSKKSSSSKKSSK.',
+      '..KK.KSSSSK.KK..',
+      '......KSSK......',
+      '......KKKK......',
+      '................',
+    ],
+    ui_sword: [
+      '............KK..',
+      '...........KWWK.',
+      '..........KWSSK.',
+      '.........KWSSK..',
+      '........KWSSK...',
+      '.......KWSSK....',
+      '......KWSSK.....',
+      '....KKWSSK......',
+      '...KYYSSK.......',
+      '....KYYK........',
+      '...KBBKYYK......',
+      '..KBBK..KK......',
+      '.KYYK...........',
+      '..KK............',
+      '................',
+      '................',
+    ],
+    ui_wand: [
+      '..........KK....',
+      '.........KYYK...',
+      '.......KKYWWYKK.',
+      '........KWWWWK..',
+      '.........KYYK...',
+      '........KBBK....',
+      '.......KBBK.....',
+      '......KBBK......',
+      '.....KBBK.......',
+      '....KBBK........',
+      '...KBBK.........',
+      '..KBBK..........',
+      '..KKK...........',
+      '................',
+      '................',
+      '................',
+    ],
+  });
+
   function generateProceduralCritterGrid(id, idx) {
+    // Upgraded 24x24 Modular Pixel Creature Generator (Eyes, Hats, Wings, Tails & Tiny Gear)
     const rng = makeRng(`${id}_${idx}`);
-    const g = Array.from({ length: 16 }, () => Array(16).fill('.'));
+    const S = 24;
+    const g = Array.from({ length: S }, () => Array(S).fill('.'));
     const setSym = (x, y, ch) => {
-      if (x < 1 || x > 7 || y < 1 || y > 14) return;
+      if (x < 1 || x > 11 || y < 1 || y > S - 2) return;
       g[y][x] = ch;
-      g[y][15 - x] = ch;
+      g[y][S - 1 - x] = ch;
+    };
+    const setPx = (x, y, ch) => {
+      if (x < 1 || x >= S - 1 || y < 1 || y >= S - 1) return;
+      g[y][x] = ch;
     };
 
     const archetype = idx % 6; // 0:biped, 1:blob, 2:winged, 3:horned, 4:long-ear, 5:crawler
+    const eyeStyle = Math.floor(rng() * 4); // 0:cute, 1:fierce, 2:happy, 3:starry
+    const hatStyle = Math.floor(rng() * 5); // 0:none, 1:wizard, 2:horns, 3:ears, 4:leaf
+    const gearStyle = Math.floor(rng() * 4); // 0:none, 1:staff, 2:shield, 3:sword
 
-    // Head & Torso core (symmetric half x=3..7, y=3..11)
-    const headTop = archetype === 1 ? 4 : 3;
-    const bodyBottom = archetype === 5 ? 10 : 11;
+    // Core Head & Body (x=6..11 mirrored)
+    const headTop = archetype === 1 ? 7 : 5;
+    const bodyBottom = archetype === 5 ? 16 : 17;
     for (let y = headTop; y <= bodyBottom; y++) {
-      for (let x = 4; x <= 7; x++) {
-        const edgeProb = x === 4 ? 0.55 : 0.88;
-        if (rng() < edgeProb || (x >= 5 && y >= 5 && y <= 9)) {
-          setSym(x, y, y <= 4 ? 'L' : 'O');
+      const minX = archetype === 1 ? 5 : (y <= 11 ? 6 : 7);
+      for (let x = minX; x <= 11; x++) {
+        const edgeProb = x === minX ? 0.52 : 0.9;
+        if (rng() < edgeProb || (x >= 8 && y >= 7 && y <= 15)) {
+          setSym(x, y, y <= headTop + 2 ? 'L' : 'O');
         }
       }
     }
 
-    // Archetype-specific features (ears, horns, wings, legs, fins)
+    // Archetype Limbs / Wings / Feet
     if (archetype === 0 || archetype === 4) {
-      // Ears (tall for 4, medium for 0)
-      const earH = archetype === 4 ? 1 : 2;
-      const earX = rng() < 0.5 ? 4 : 5;
-      for (let y = earH; y <= 3; y++) setSym(earX, y, 'L');
-      // Feet
-      setSym(5, 12, 'O');
-      setSym(5, 13, 'D');
+      setSym(8, 18, 'O'); setSym(9, 18, 'O');
+      setSym(8, 19, 'D'); setSym(9, 19, 'D');
+      setSym(5, 13, 'O'); setSym(6, 13, 'O');
     } else if (archetype === 1) {
-      // Wide chubby blob base
-      for (let y = 7; y <= 11; y++) setSym(3, y, 'O');
-      setSym(4, 12, 'D');
-      setSym(6, 12, 'D');
+      for (let y = 11; y <= 17; y++) setSym(4, y, 'O');
+      setSym(6, 18, 'D'); setSym(9, 18, 'D');
     } else if (archetype === 2) {
-      // Wings
-      const wy = 5 + Math.floor(rng() * 2);
-      setSym(2, wy, 'L');
-      setSym(3, wy, 'L');
-      setSym(2, wy + 1, 'P');
-      setSym(3, wy + 1, 'O');
-      setSym(5, 12, 'Y');
+      // Wide Pixel Wings
+      for (let y = 8; y <= 13; y++) {
+        setSym(3, y, y <= 10 ? 'L' : 'P');
+        setSym(4, y, 'L');
+        setSym(5, y, 'O');
+      }
+      setSym(8, 18, 'Y'); setSym(9, 18, 'Y');
     } else if (archetype === 3) {
-      // Horns & wide shoulders
-      setSym(3, 1, 'Y');
-      setSym(4, 2, 'Y');
-      setSym(3, 7, 'D');
-      setSym(5, 12, 'O');
-      setSym(5, 13, 'D');
+      // Beast shoulders + claws
+      setSym(5, 11, 'D'); setSym(5, 12, 'D');
+      setSym(8, 18, 'O'); setSym(8, 19, 'D');
+      setSym(9, 18, 'O'); setSym(9, 19, 'D');
     } else if (archetype === 5) {
-      // Crawler legs
-      setSym(2, 9, 'D');
-      setSym(3, 8, 'O');
-      setSym(2, 11, 'D');
-      setSym(3, 10, 'O');
-      setSym(6, 11, 'D');
+      // Crawler multi-legs
+      setSym(3, 14, 'D'); setSym(4, 13, 'O');
+      setSym(3, 17, 'D'); setSym(4, 16, 'O');
+      setSym(7, 17, 'D'); setSym(8, 17, 'D');
     }
 
-    // Belly / chest accent
-    for (let y = 8; y <= 10; y++) {
-      if (g[y][6] !== '.') setSym(6, y, 'Y');
-      if (g[y][7] !== '.') setSym(7, y, 'Y');
+    // Headgear / Ears / Horns
+    if (hatStyle === 1) {
+      // Wizard Hat
+      for (let x = 6; x <= 11; x++) setSym(x, 5, 'P');
+      for (let x = 8; x <= 11; x++) setSym(x, 4, 'P');
+      for (let x = 9; x <= 11; x++) setSym(x, 3, 'Y');
+      setSym(10, 2, 'P'); setSym(11, 2, 'P');
+    } else if (hatStyle === 2 || archetype === 3) {
+      setSym(5, 2, 'Y'); setSym(6, 3, 'Y'); setSym(7, 4, 'Y');
+    } else if (hatStyle === 3 || archetype === 4) {
+      const topY = archetype === 4 ? 1 : 2;
+      for (let y = topY; y <= 5; y++) { setSym(6, y, 'L'); setSym(7, y, 'O'); }
+    } else if (hatStyle === 4) {
+      setSym(10, 3, 'G'); setSym(11, 4, 'G'); setSym(9, 2, 'L');
     }
 
-    // Guaranteed cute expressive eyes
-    const eyeY = archetype === 1 ? 7 : 6;
-    setSym(5, eyeY, 'W');
-    setSym(6, eyeY, 'K');
+    // Chest / Belly Accent
+    for (let y = 12; y <= 16; y++) {
+      if (g[y][9] !== '.') setSym(9, y, 'Y');
+      if (g[y][10] !== '.') setSym(10, y, 'Y');
+      if (g[y][11] !== '.') setSym(11, y, 'Y');
+    }
 
-    // Automatic 1px dark outline ('K') around filled pixels
+    // Modular Expressive Eyes
+    const eyeY = archetype === 1 ? 11 : 9;
+    if (eyeStyle === 0) {
+      setSym(8, eyeY, 'W'); setSym(9, eyeY, 'K');
+      setSym(8, eyeY + 1, 'K'); setSym(9, eyeY + 1, 'K');
+    } else if (eyeStyle === 1) {
+      setSym(8, eyeY, 'R'); setSym(9, eyeY + 1, 'K');
+      setSym(8, eyeY + 1, 'W');
+    } else if (eyeStyle === 2) {
+      setSym(8, eyeY, 'K'); setSym(9, eyeY - 1, 'K');
+      setSym(8, eyeY + 1, 'P');
+    } else {
+      setSym(8, eyeY, 'Y'); setSym(9, eyeY, 'W');
+      setSym(9, eyeY + 1, 'K');
+    }
+
+    // Tiny Held RPG Gear (asymmetric right-hand side x=19..22)
+    if (gearStyle === 1) {
+      for (let y = 8; y <= 19; y++) setPx(20, y, 'D');
+      setPx(20, 6, 'Y'); setPx(19, 7, 'C'); setPx(21, 7, 'C'); setPx(20, 7, 'W');
+    } else if (gearStyle === 2) {
+      for (let y = 11; y <= 16; y++) { setPx(19, y, 'Y'); setPx(20, y, 'B'); setPx(21, y, 'Y'); }
+    } else if (gearStyle === 3) {
+      for (let y = 7; y <= 14; y++) setPx(20, y, 'W');
+      setPx(19, 15, 'Y'); setPx(20, 15, 'Y'); setPx(21, 15, 'Y');
+      setPx(20, 16, 'D'); setPx(20, 17, 'D');
+    }
+
+    // Automatic 1px dark outline ('K')
     const out = g.map((r) => r.slice());
-    for (let y = 0; y < 16; y++) {
-      for (let x = 0; x < 16; x++) {
+    for (let y = 0; y < S; y++) {
+      for (let x = 0; x < S; x++) {
         if (g[y][x] !== '.') continue;
         const adj = [
           [x - 1, y], [x + 1, y], [x, y - 1], [x, y + 1],
-        ].some(([nx, ny]) => nx >= 0 && nx < 16 && ny >= 0 && ny < 16 && g[ny][nx] !== '.');
+        ].some(([nx, ny]) => nx >= 0 && nx < S && ny >= 0 && ny < S && g[ny][nx] !== '.');
         if (adj) out[y][x] = 'K';
       }
     }
@@ -1345,8 +1563,16 @@
     }
   }
 
-  function getSpriteDataUrl(key, scale = 6, evolved = false) {
-    const cacheKey = `${key}_${scale}_${evolved ? 'evo' : 'base'}`;
+  /**
+   * Renders a sprite with:
+   * - evoTier: 0 (base), 1 (3★-4★ Hero Crown+Cape), 2 (5★ Ascended Radiant Halo+Orbs)
+   * - shiny: rainbow-sparkle aura
+   * - frame: 0 | 1 (true 2-frame animation!)
+   */
+  function getSpriteDataUrl(key, scale = 6, evoTier = 0, shiny = false, frame = 0) {
+    const evo = evoTier === true ? 1 : (Number(evoTier) || 0);
+    const fr = frame ? 1 : 0;
+    const cacheKey = `${key}_${scale}_e${evo}_${shiny ? 's' : 'n'}_f${fr}`;
     if (spriteCache[cacheKey]) return spriteCache[cacheKey];
 
     if (!GRIDS[key] && !GRID_ALIAS[key] && PALETTES[key]) {
@@ -1362,65 +1588,81 @@
     const ctx = canvas.getContext('2d');
     ctx.imageSmoothingEnabled = false;
 
-    // 3-star evolved golden pixel aura behind sprite
-    if (evolved) {
-      ctx.fillStyle = 'rgba(250, 204, 21, 0.35)';
+    // 5★ Ascended radiant backdrop aura
+    if (evo >= 2) {
+      const grad = ctx.createRadialGradient(
+        (size * scale) / 2, (size * scale) / 2, scale * 2,
+        (size * scale) / 2, (size * scale) / 2, (size * scale) / 2
+      );
+      grad.addColorStop(0, 'rgba(250, 204, 21, 0.55)');
+      grad.addColorStop(0.6, 'rgba(192, 132, 252, 0.35)');
+      grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, size * scale, size * scale);
+    } else if (evo === 1) {
+      ctx.fillStyle = 'rgba(250, 204, 21, 0.28)';
       ctx.fillRect(2 * scale, 2 * scale, (size - 4) * scale, (size - 4) * scale);
-      ctx.fillStyle = '#fde047';
-      ctx.fillRect(1 * scale, 3 * scale, scale, scale);
-      ctx.fillRect((size - 2) * scale, 4 * scale, scale, scale);
-      ctx.fillRect((size - 3) * scale, (size - 4) * scale, scale, scale);
     }
 
+    // Shiny rainbow-sparkle pixel aura
+    if (shiny) {
+      const grad = ctx.createLinearGradient(0, 0, size * scale, size * scale);
+      grad.addColorStop(0, 'rgba(244, 114, 182, 0.42)');
+      grad.addColorStop(0.5, 'rgba(103, 232, 249, 0.42)');
+      grad.addColorStop(1, 'rgba(250, 204, 21, 0.42)');
+      ctx.fillStyle = grad;
+      ctx.fillRect(scale, scale, (size - 2) * scale, (size - 2) * scale);
+    }
+
+    // Draw sprite grid (frame 1 adds subtle 1px bounce on upper half for live 2-frame animation!)
     for (let y = 0; y < size; y++) {
       const row = grid[y] || '';
+      const dy = fr === 1 && y < size * 0.72 ? 1 : 0;
       for (let x = 0; x < size; x++) {
         const ch = row[x];
         const color = palette[ch];
         if (color) {
           ctx.fillStyle = color;
-          ctx.fillRect(x * scale, y * scale, scale, scale);
+          ctx.fillRect(x * scale, Math.min(size - 1, y + dy) * scale, scale, scale);
         }
       }
     }
 
-    // Theme-specific structural pixel accessories (horns, halo, sparks, crystals, etc.)
-    const vTheme = VARIANT_THEME[key];
-    if (vTheme === 'crimson') {
-      ctx.fillStyle = '#fde047';
-      ctx.fillRect(4 * scale, 0, scale, 2 * scale);
-      ctx.fillRect(11 * scale, 0, scale, 2 * scale);
-    } else if (vTheme === 'solar') {
-      ctx.fillStyle = '#fef08a';
-      ctx.fillRect(5 * scale, 0, 6 * scale, scale);
-    } else if (vTheme === 'crystal') {
-      ctx.fillStyle = '#67e8f9';
-      ctx.fillRect(0, 5 * scale, scale, 3 * scale);
-      ctx.fillRect(15 * scale, 5 * scale, scale, 3 * scale);
-    } else if (vTheme === 'storm') {
-      ctx.fillStyle = '#facc15';
-      ctx.fillRect(1 * scale, 2 * scale, 2 * scale, scale);
-      ctx.fillRect(13 * scale, 2 * scale, 2 * scale, scale);
-    } else if (vTheme === 'shadow') {
-      ctx.fillStyle = '#a855f7';
-      ctx.fillRect(0, 4 * scale, scale, 4 * scale);
-      ctx.fillRect(15 * scale, 4 * scale, scale, 4 * scale);
-    } else if (vTheme === 'royal') {
-      ctx.fillStyle = '#facc15';
-      ctx.fillRect(6 * scale, 0, scale, scale);
-      ctx.fillRect(8 * scale, 0, scale, scale);
-      ctx.fillRect(10 * scale, 0, scale, scale);
-    }
-
-    // 3-star evolved tiny pixel crown on top
-    if (evolved) {
+    // 3★-4★ Hero Crown & Sparkles
+    const mid = Math.floor(size / 2);
+    if (evo >= 1) {
+      const cy = fr === 1 ? 1 : 0;
       const crown = [
-        [6, 0, '#facc15'], [8, 0, '#facc15'], [10, 0, '#facc15'],
-        [6, 1, '#facc15'], [7, 1, '#f59e0b'], [8, 1, '#facc15'], [9, 1, '#f59e0b'], [10, 1, '#facc15'],
+        [mid - 2, cy, '#facc15'], [mid, cy, '#facc15'], [mid + 2, cy, '#facc15'],
+        [mid - 2, cy + 1, '#facc15'], [mid - 1, cy + 1, '#f59e0b'], [mid, cy + 1, '#facc15'],
+        [mid + 1, cy + 1, '#f59e0b'], [mid + 2, cy + 1, '#facc15'],
       ];
       crown.forEach(([x, y, col]) => {
         ctx.fillStyle = col;
         ctx.fillRect(x * scale, y * scale, scale, scale);
+      });
+    }
+
+    // 5★ Ascended Orbiting Elemental Orbs
+    if (evo >= 2) {
+      const orbY1 = fr === 1 ? 4 : 6;
+      const orbY2 = fr === 1 ? 10 : 8;
+      ctx.fillStyle = '#67e8f9';
+      ctx.fillRect(scale, orbY1 * scale, 2 * scale, 2 * scale);
+      ctx.fillStyle = '#f472b6';
+      ctx.fillRect((size - 3) * scale, orbY2 * scale, 2 * scale, 2 * scale);
+    }
+
+    // Shiny twinkling corner stars (shift slightly on frame 1)
+    if (shiny) {
+      const shift = fr === 1 ? 1 : 0;
+      const stars = [
+        [1 + shift, 1, '#67e8f9'], [size - 2 - shift, 1, '#f472b6'],
+        [1, size - 2 - shift, '#fde047'], [size - 2, size - 2, '#ffffff'],
+      ];
+      stars.forEach(([sx, sy, col]) => {
+        ctx.fillStyle = col;
+        ctx.fillRect(sx * scale, sy * scale, scale, scale);
       });
     }
 
@@ -1632,14 +1874,14 @@
   }
 
   /**
-   * Rich 16-bit Pixel Art Vertical Biome Section (320x760) for Scrollable World Map
+   * Rich 16-bit Pixel Art Vertical Biome Section (320x1550 -> rendered 2x crisp at 3100px)
    */
   function getBiomeMapSection(regionId) {
     const cacheKey = `_biomeMap_${regionId}`;
     if (backdropCache[cacheKey]) return backdropCache[cacheKey];
 
     const W = 320;
-    const H = 760;
+    const H = 1550;
     const canvas = document.createElement('canvas');
     canvas.width = W;
     canvas.height = H;
@@ -1659,73 +1901,117 @@
     };
 
     const drawCottage = (cx, cy, roofCol) => {
-      px(cx, cy + 8, 22, 14, '#fef3c7');
-      px(cx - 2, cy + 4, 26, 6, roofCol);
-      px(cx + 2, cy, 18, 5, roofCol);
-      px(cx + 8, cy + 13, 6, 9, '#92400e');
+      px(cx, cy + 8, 24, 15, '#fef3c7');
+      px(cx - 2, cy + 4, 28, 6, roofCol);
+      px(cx + 2, cy, 20, 5, roofCol);
+      px(cx + 9, cy + 14, 6, 9, '#92400e');
       px(cx + 3, cy + 12, 4, 4, '#38bdf8');
+    };
+
+    const drawWindmill = (wx, wy) => {
+      px(wx + 6, wy + 8, 12, 22, '#fde68a');
+      px(wx + 4, wy + 4, 16, 6, '#dc2626');
+      px(wx + 2, wy + 2, 20, 3, '#fff');
+      px(wx + 11, wy - 4, 3, 20, '#fff');
+    };
+
+    const drawLighthouse = (lx, ly) => {
+      px(lx + 4, ly + 4, 14, 30, '#f8fafc');
+      px(lx + 4, ly + 10, 14, 5, '#ef4444');
+      px(lx + 4, ly + 22, 14, 5, '#ef4444');
+      px(lx + 6, ly, 10, 5, '#fde047');
+    };
+
+    const drawShip = (sx, sy) => {
+      px(sx, sy + 14, 32, 8, '#78350f');
+      px(sx + 4, sy + 22, 24, 4, '#451a03');
+      px(sx + 14, sy, 3, 14, '#92400e');
+      px(sx + 8, sy + 2, 16, 9, '#f8fafc');
+      px(sx + 14, sy - 3, 7, 3, '#ef4444');
     };
 
     if (regionId === 'meadow') {
       px(0, 0, W, H, '#22c55e');
-      // Grass patches & rolling hills
-      for (let y = 0; y < H; y += 38) {
-        px((y * 3) % 240, y + 6, 64, 24, '#4ade80');
-        px((y * 5 + 80) % 250, y + 18, 44, 16, '#16a34a');
+      for (let y = 0; y < H; y += 46) {
+        px((y * 3) % 240, y + 6, 70, 26, '#4ade80');
+        px((y * 5 + 80) % 250, y + 22, 48, 18, '#16a34a');
       }
-      // Sparkling brook & wooden bridge
-      px(0, 355, W, 28, '#38bdf8');
-      px(0, 362, W, 14, '#0284c7');
-      px(138, 348, 44, 42, '#b45309');
-      px(142, 352, 36, 34, '#d97706');
-      // Cottages, trees & flowers
-      drawCottage(24, 610, '#ef4444');
-      drawCottage(260, 140, '#f59e0b');
-      for (let y = 30; y < H - 40; y += 64) {
-        drawTree(18 + ((y * 7) % 35), y, '#15803d', '#16a34a', '#4ade80');
-        drawTree(268 - ((y * 3) % 35), y + 24, '#15803d', '#16a34a', '#4ade80');
-        px(60 + ((y * 11) % 200), y + 12, 4, 4, y % 128 === 30 ? '#fde047' : '#f472b6');
+      // Two brooks with wooden bridges
+      [520, 1060].forEach((by) => {
+        px(0, by, W, 28, '#38bdf8');
+        px(0, by + 7, W, 14, '#0284c7');
+        px(132, by - 6, 56, 40, '#b45309');
+        px(138, by - 2, 44, 32, '#d97706');
+      });
+      // Landmarks: Cottages & Windmills
+      drawCottage(20, 1340, '#ef4444');
+      drawWindmill(260, 1180);
+      drawCottage(256, 760, '#f59e0b');
+      drawWindmill(22, 340);
+      drawCottage(250, 120, '#ec4899');
+      for (let y = 30; y < H - 40; y += 72) {
+        drawTree(14 + ((y * 7) % 30), y, '#15803d', '#16a34a', '#4ade80');
+        drawTree(274 - ((y * 3) % 30), y + 26, '#15803d', '#16a34a', '#4ade80');
+        px(54 + ((y * 11) % 210), y + 12, 4, 4, y % 144 === 30 ? '#fde047' : '#f472b6');
       }
     } else if (regionId === 'forest') {
       px(0, 0, W, H, '#14532d');
-      for (let y = 0; y < H; y += 44) {
-        px((y * 4) % 230, y + 8, 70, 28, '#166534');
-        px((y * 7 + 40) % 240, y + 22, 48, 16, '#0f3d21');
+      for (let y = 0; y < H; y += 52) {
+        px((y * 4) % 230, y + 8, 76, 30, '#166534');
+        px((y * 7 + 40) % 240, y + 24, 52, 18, '#0f3d21');
       }
-      // Glowing forest mushrooms & ancient pines
-      for (let y = 24; y < H - 30; y += 52) {
-        drawTree(14 + ((y * 5) % 28), y, '#052e16', '#15803d', '#22c55e');
-        drawTree(274 - ((y * 7) % 28), y + 16, '#052e16', '#15803d', '#22c55e');
-        px(44 + ((y * 9) % 230), y + 20, 6, 4, '#a855f7');
-        px(46 + ((y * 9) % 230), y + 24, 2, 3, '#fef3c7');
+      // Fairy Shrines & Log Cabins
+      [340, 880, 1300].forEach((sy, idx) => {
+        const sx = idx % 2 === 0 ? 22 : 254;
+        px(sx, sy, 32, 24, '#312e81');
+        px(sx + 6, sy + 6, 20, 12, '#a855f7');
+        px(sx + 12, sy + 9, 8, 6, '#fef08a');
+      });
+      for (let y = 24; y < H - 30; y += 58) {
+        drawTree(12 + ((y * 5) % 26), y, '#052e16', '#15803d', '#22c55e');
+        drawTree(278 - ((y * 7) % 26), y + 18, '#052e16', '#15803d', '#22c55e');
+        px(48 + ((y * 9) % 220), y + 20, 6, 4, '#c084fc');
+        px(50 + ((y * 9) % 220), y + 24, 2, 3, '#fef3c7');
       }
     } else if (regionId === 'cove') {
       px(0, 0, W, H, '#0284c7');
-      for (let y = 16; y < H; y += 28) {
+      for (let y = 18; y < H; y += 30) {
         px((y * 5) % 260, y, 24, 3, '#38bdf8');
-        px((y * 9 + 100) % 260, y + 10, 16, 2, '#bae6fd');
+        px((y * 9 + 100) % 260, y + 12, 16, 2, '#bae6fd');
       }
-      // Sandy islands & coral reefs
-      for (let y = 30; y < H; y += 110) {
-        const ix = y % 220 === 30 ? 36 : 100;
-        px(ix, y, 180, 76, '#7dd3fc');
-        px(ix + 8, y + 6, 164, 64, '#fde68a');
-        px(ix + 16, y + 12, 148, 52, '#fcd34d');
-        // Palm tree
-        px(ix + 18, y + 18, 4, 14, '#92400e');
-        px(ix + 10, y + 12, 20, 6, '#22c55e');
+      // Sandy islands + Lighthouses & Pirate Ships
+      for (let y = 40; y < H - 60; y += 170) {
+        const ix = y % 340 === 40 ? 32 : 96;
+        px(ix, y, 188, 90, '#7dd3fc');
+        px(ix + 8, y + 6, 172, 78, '#fde68a');
+        px(ix + 16, y + 12, 156, 66, '#fcd34d');
+        px(ix + 18, y + 22, 4, 14, '#92400e');
+        px(ix + 10, y + 16, 20, 6, '#22c55e');
       }
+      drawLighthouse(264, 380);
+      drawShip(18, 720);
+      drawLighthouse(22, 1140);
+      drawShip(254, 1360);
     } else if (regionId === 'mountain') {
       px(0, 0, W, H, '#44403c');
-      for (let y = 0; y < H; y += 56) {
-        px((y * 3) % 220, y + 8, 90, 34, '#57534e');
+      for (let y = 0; y < H; y += 64) {
+        px((y * 3) % 220, y + 8, 94, 36, '#57534e');
       }
-      // Lava rivers & snowy peaks
-      px(0, 260, W, 18, '#dc2626');
-      px(0, 264, W, 10, '#f97316');
-      px(138, 252, 44, 34, '#78716c');
-      for (let y = 20; y < H - 40; y += 78) {
-        [14, 266].forEach((mx) => {
+      // Two Lava Rivers + Stone Bridges + Crystal Caves
+      [480, 1040].forEach((ly) => {
+        px(0, ly, W, 22, '#dc2626');
+        px(0, ly + 5, W, 12, '#f97316');
+        px(132, ly - 8, 56, 38, '#78716c');
+        px(138, ly - 4, 44, 30, '#a8a29e');
+      });
+      [260, 780, 1320].forEach((cy, idx) => {
+        const cx = idx % 2 === 0 ? 18 : 262;
+        px(cx, cy, 34, 24, '#1c1917');
+        px(cx + 8, cy + 6, 6, 10, '#38bdf8');
+        px(cx + 18, cy + 8, 6, 8, '#c084fc');
+      });
+      for (let y = 24; y < H - 40; y += 92) {
+        [12, 268].forEach((mx) => {
           for (let r = 0; r < 22; r += 2) {
             px(mx + 20 - r, y + r, r * 2, 2, r < 7 ? '#f8fafc' : '#292524');
           }
@@ -1734,31 +2020,37 @@
     } else {
       // Citadel of Mastery
       px(0, 0, W, H, '#1e1b4b');
-      for (let y = 0; y < H; y += 24) {
-        for (let x = (y % 48 === 0 ? 0 : 16); x < W; x += 32) {
-          px(x, y, 28, 20, '#312e81');
+      for (let y = 0; y < H; y += 26) {
+        for (let x = (y % 52 === 0 ? 0 : 16); x < W; x += 32) {
+          px(x, y, 28, 22, '#312e81');
         }
       }
-      // Glowing purple carpet & torches
-      px(128, 0, 64, H, '#4c1d95');
-      px(134, 0, 52, H, '#6b21a8');
-      for (let y = 30; y < H; y += 64) {
-        px(24, y, 8, 12, '#78350f');
-        px(24, y - 6, 8, 6, '#facc15');
-        px(288, y, 8, 12, '#78350f');
-        px(288, y - 6, 8, 6, '#facc15');
+      px(124, 0, 72, H, '#4c1d95');
+      px(132, 0, 56, H, '#6b21a8');
+      // Arcane Obelisks & Torches
+      for (let y = 36; y < H; y += 84) {
+        px(20, y, 10, 16, '#78350f');
+        px(20, y - 7, 10, 7, '#facc15');
+        px(290, y, 10, 16, '#78350f');
+        px(290, y - 7, 10, 7, '#facc15');
       }
     }
 
-    // Winding Pixel Cobble Road down the center (50 nodes zig-zagging bottom-to-top)
+    // Dithered Pixel Transition Border at top & bottom of biome
+    for (let x = 0; x < W; x += 8) {
+      px(x, 0, 4, 4, 'rgba(0,0,0,0.28)');
+      px(x + 4, H - 4, 4, 4, 'rgba(0,0,0,0.28)');
+    }
+
+    // Winding Pixel Cobble Road matching 50 nodes
     ctx.strokeStyle = '#78350f';
-    ctx.lineWidth = 22;
+    ctx.lineWidth = 24;
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
     ctx.beginPath();
     for (let i = 0; i < 50; i++) {
-      const y = H - 30 - (i / 49) * (H - 70);
-      const x = 160 + Math.sin(i * 0.72) * 86;
+      const y = H - 36 - (i / 49) * (H - 92);
+      const x = 160 + Math.sin(i * 0.72) * 84;
       if (i === 0) ctx.moveTo(x, y);
       else ctx.lineTo(x, y);
     }
@@ -1774,11 +2066,77 @@
     return url;
   }
 
+  /**
+   * 16-bit Pixel Sanctuary / Critter Camp Backdrop (240x130)
+   */
+  function getCampBackdrop() {
+    if (backdropCache._camp) return backdropCache._camp;
+
+    const W = 240;
+    const H = 130;
+    const canvas = document.createElement('canvas');
+    canvas.width = W;
+    canvas.height = H;
+    const ctx = canvas.getContext('2d');
+    ctx.imageSmoothingEnabled = false;
+
+    const px = (x, y, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(x, y, w, h); };
+
+    // Sunny sky + fluffy clouds
+    px(0, 0, W, 52, '#60a5fa');
+    px(0, 34, W, 18, '#93c5fd');
+    [[18, 10], [105, 7], [185, 13]].forEach(([cx, cy]) => {
+      px(cx, cy, 22, 6, '#ffffff');
+      px(cx + 4, cy - 3, 12, 4, '#ffffff');
+    });
+
+    // Rolling village hills & grassy camp yard
+    px(0, 48, W, 82, '#22c55e');
+    px(0, 62, W, 68, '#4ade80');
+    // Cobble courtyard path
+    px(80, 74, 80, 42, '#fde68a');
+    px(86, 78, 68, 34, '#fcd34d');
+
+    // Bakery cottage (left)
+    px(16, 42, 34, 24, '#fef3c7');
+    px(12, 36, 42, 8, '#f43f5e');
+    px(18, 31, 30, 6, '#e11d48');
+    px(28, 52, 9, 14, '#92400e');
+    px(20, 48, 6, 6, '#38bdf8');
+
+    // Gem Fountain (center-back)
+    px(108, 48, 24, 14, '#cbd5e1');
+    px(112, 50, 16, 8, '#38bdf8');
+    px(118, 42, 4, 10, '#67e8f9');
+
+    // Gold Mine entrance (right)
+    px(184, 40, 40, 26, '#57534e');
+    px(192, 48, 24, 18, '#1c1917');
+    px(190, 44, 28, 4, '#92400e');
+    px(196, 56, 5, 5, '#facc15');
+    px(204, 58, 5, 4, '#facc15');
+
+    // Wooden fence & flowers
+    for (let x = 6; x < W; x += 14) {
+      px(x, 118, 4, 10, '#92400e');
+      px(x - 2, 121, 14, 2, '#b45309');
+    }
+    [[58, 92], [166, 88], [32, 104], [202, 100]].forEach(([fx, fy]) => {
+      px(fx, fy, 3, 3, '#fde047');
+      px(fx + 5, fy + 3, 3, 3, '#f472b6');
+    });
+
+    const url = canvas.toDataURL('image/png');
+    backdropCache._camp = url;
+    return url;
+  }
+
   MathRPG.Sprites = {
     getSpriteDataUrl,
     getRegionBackdrop,
     getWorldMapBackdrop,
     getBiomeMapSection,
+    getCampBackdrop,
     registerVariant,
   };
 })(window);

@@ -12,11 +12,11 @@
   };
 
   const RARITY_STYLES = {
-    Common: { color: '#94a3b8', weight: 48 },
-    Rare: { color: '#38bdf8', weight: 30 },
-    Epic: { color: '#c084fc', weight: 15 },
-    Legendary: { color: '#facc15', weight: 5 },
-    Mythic: { color: '#f43f5e', weight: 2 },
+    Common: { color: '#94a3b8', weight: 64 },
+    Rare: { color: '#38bdf8', weight: 24 },
+    Epic: { color: '#c084fc', weight: 9 },
+    Legendary: { color: '#facc15', weight: 2.5 },
+    Mythic: { color: '#f43f5e', weight: 0.5 },
   };
 
   function getElementMultiplier(atkEl, defEl) {
@@ -130,9 +130,9 @@
   })();
 
   function rollSummonCritter(minRarity = null) {
-    const allowedRarities = minRarity === 'Rare'
-      ? ['Rare', 'Epic', 'Legendary', 'Mythic']
-      : ['Common', 'Rare', 'Epic', 'Legendary', 'Mythic'];
+    const order = ['Common', 'Rare', 'Epic', 'Legendary', 'Mythic'];
+    const startIdx = minRarity ? Math.max(0, order.indexOf(minRarity)) : 0;
+    const allowedRarities = order.slice(startIdx);
 
     let totalWeight = 0;
     allowedRarities.forEach((r) => (totalWeight += RARITY_STYLES[r].weight));
@@ -149,6 +149,38 @@
 
     const candidates = Object.values(CRITTERS).filter((c) => c.rarity === chosenRarity);
     return candidates[Math.floor(Math.random() * candidates.length)];
+  }
+
+  const COLLECTION_MILESTONES = [
+    { count: 10, rewardGems: 40, rewardGold: 60 },
+    { count: 25, rewardGems: 80, rewardGold: 120 },
+    { count: 50, rewardGems: 150, rewardGold: 220 },
+    { count: 100, rewardGems: 260, rewardGold: 400 },
+    { count: 150, rewardGems: 400, rewardGold: 600 },
+    { count: 200, rewardGems: 750, rewardGold: 1000 },
+  ];
+
+  const CHECKIN_REWARDS = [
+    { day: 1, label: '40 ● Gold', gold: 40 },
+    { day: 2, label: '25 ◆ Gems', gems: 25 },
+    { day: 3, label: '3 ★ Candy', xpCandy: 3 },
+    { day: 4, label: '60 ● + 1 🧪', gold: 60, hpPotion: 1 },
+    { day: 5, label: '45 ◆ Gems', gems: 45 },
+    { day: 6, label: '5 ★ + 1 🛡️', xpCandy: 5, shieldCharm: 1 },
+    { day: 7, label: '100 ◆ + Epic+ Pull!', gems: 100, freeEpicPull: true },
+  ];
+
+  const FUSION_RECIPES = [
+    { id: 'fuse_rare', label: 'Rare Critter', minRarity: 'Rare', shards: 15, gold: 80, shinyChance: 0.08 },
+    { id: 'fuse_epic', label: 'Epic+ Critter', minRarity: 'Epic', shards: 35, gold: 180, shinyChance: 0.12 },
+    { id: 'fuse_legend', label: 'Legendary/Mythic!', minRarity: 'Legendary', shards: 80, gold: 400, shinyChance: 0.2 },
+  ];
+
+  function getLevelUpCost(level = 1) {
+    return {
+      candy: Math.max(1, Math.ceil(level / 2)),
+      gold: level * 15,
+    };
   }
 
   const RELICS = {
@@ -212,25 +244,29 @@
   ];
 
   const ENEMIES = {
-    slime_green: { id: 'slime_green', name: 'Gloop', element: 'nature', hp: 56, atk: 10 },
-    acorn_gob: { id: 'acorn_gob', name: 'Nutkin', element: 'nature', hp: 72, atk: 13 },
-    crab_pinch: { id: 'crab_pinch', name: 'Snippy', element: 'water', hp: 86, atk: 15 },
-    bat_shadow: { id: 'bat_shadow', name: 'Swoop', element: 'star', hp: 96, atk: 18 },
-    lava_imp: { id: 'lava_imp', name: 'Pyro Imp', element: 'fire', hp: 112, atk: 21 },
-    ice_wisp: { id: 'ice_wisp', name: 'Frost Wisp', element: 'water', hp: 108, atk: 20 },
-    skeleton_knight: { id: 'skeleton_knight', name: 'Bone Knight', element: 'star', hp: 104, atk: 19 },
-    venom_spider: { id: 'venom_spider', name: 'Venomfang', element: 'nature', hp: 98, atk: 19 },
-    thunder_harpy: { id: 'thunder_harpy', name: 'Storm Harpy', element: 'star', hp: 110, atk: 22 },
-    magma_wyrm: { id: 'magma_wyrm', name: 'Magma Wyrm', element: 'fire', hp: 126, atk: 24 },
-    boss_golem: { id: 'boss_golem', name: 'King Calculor', element: 'nature', hp: 195, atk: 23, isBoss: true, bossShield: 2 },
-    boss_treant: { id: 'boss_treant', name: 'Elder Thornbark', element: 'nature', hp: 215, atk: 25, isBoss: true, bossShield: 2 },
-    boss_kraken: { id: 'boss_kraken', name: 'Frac-Kraken', element: 'water', hp: 245, atk: 27, isBoss: true, bossShield: 2 },
-    boss_titan: { id: 'boss_titan', name: 'Magma Titan', element: 'fire', hp: 275, atk: 29, isBoss: true, bossShield: 3 },
-    boss_overlord: { id: 'boss_overlord', name: 'Lord Algebra', element: 'star', hp: 320, atk: 32, isBoss: true, bossShield: 3 },
+    slime_green: { id: 'slime_green', name: 'Gloop', element: 'nature', hp: 78, atk: 14 },
+    acorn_gob: { id: 'acorn_gob', name: 'Nutkin', element: 'nature', hp: 98, atk: 18 },
+    crab_pinch: { id: 'crab_pinch', name: 'Snippy', element: 'water', hp: 118, atk: 21 },
+    bat_shadow: { id: 'bat_shadow', name: 'Swoop', element: 'star', hp: 132, atk: 24 },
+    lava_imp: { id: 'lava_imp', name: 'Pyro Imp', element: 'fire', hp: 152, atk: 27 },
+    ice_wisp: { id: 'ice_wisp', name: 'Frost Wisp', element: 'water', hp: 146, atk: 26 },
+    skeleton_knight: { id: 'skeleton_knight', name: 'Bone Knight', element: 'star', hp: 144, atk: 25 },
+    venom_spider: { id: 'venom_spider', name: 'Venomfang', element: 'nature', hp: 136, atk: 25 },
+    thunder_harpy: { id: 'thunder_harpy', name: 'Storm Harpy', element: 'star', hp: 154, atk: 28 },
+    magma_wyrm: { id: 'magma_wyrm', name: 'Magma Wyrm', element: 'fire', hp: 174, atk: 31 },
+    boss_golem: { id: 'boss_golem', name: 'King Calculor', element: 'nature', hp: 290, atk: 30, isBoss: true, bossShield: 3 },
+    boss_treant: { id: 'boss_treant', name: 'Elder Thornbark', element: 'nature', hp: 330, atk: 33, isBoss: true, bossShield: 3 },
+    boss_kraken: { id: 'boss_kraken', name: 'Frac-Kraken', element: 'water', hp: 380, atk: 36, isBoss: true, bossShield: 3 },
+    boss_titan: { id: 'boss_titan', name: 'Magma Titan', element: 'fire', hp: 430, atk: 40, isBoss: true, bossShield: 4 },
+    boss_overlord: { id: 'boss_overlord', name: 'Lord Algebra', element: 'star', hp: 510, atk: 45, isBoss: true, bossShield: 4 },
   };
 
-  // 250 Stages (50 slow-paced progressive stages per region)
+  // 250 Stages (50 progressive, micro-stepped stages per region)
   function buildRegionStages(cfg) {
+    const regionMultMap = { meadow: 1.0, forest: 1.35, cove: 1.75, mountain: 2.2, citadel: 2.75 };
+    const regionRecBase = { meadow: 1, forest: 6, cove: 11, mountain: 16, citadel: 22 };
+    const rMult = regionMultMap[cfg.id] || 1.0;
+    const recBase = regionRecBase[cfg.id] || 1;
     const stages = [];
     for (let i = 1; i <= 50; i++) {
       const arcIdx = Math.min(cfg.arcs.length - 1, Math.floor((i - 1) / 5));
@@ -238,34 +274,80 @@
       const isFinalBoss = i === 50;
       const isMiniBoss = !isFinalBoss && i % 10 === 0;
       const isBoss = isFinalBoss || isMiniBoss;
+      const isSpiralReview = !isBoss && i % 5 === 0;
 
-      // Slower, gentler difficulty curve across 50 stages
-      const enemyScale = Number((0.72 + ((i - 1) / 49) * 0.78).toFixed(2));
-      const tier = i <= 15 ? 1 : i <= 35 ? 2 : 3;
+      // Micro-level 1..10 (steps up every 5 stages!)
+      const microLevel = Math.min(10, Math.ceil(i / 5));
+      const recLevel = Math.round(recBase + ((i - 1) / 49) * 8);
+
+      // Spiral Review blends current arc + earlier arcs in the same region
+      let stageTopics = arc.topics.slice();
+      if (isSpiralReview && arcIdx > 0) {
+        const prevTopics = cfg.arcs[arcIdx - 1].topics;
+        stageTopics = Array.from(new Set(stageTopics.concat(prevTopics)));
+      }
+
+      // Durable scaling across 50 stages
+      const enemyScale = Number(((1.02 + ((i - 1) / 49) * 1.75) * rMult).toFixed(2));
       const e1 = cfg.pool[(i - 1) % cfg.pool.length];
       const e2 = cfg.pool[i % cfg.pool.length];
-      const enemies = isFinalBoss
-        ? [e1, cfg.bossId]
+      const e3 = cfg.pool[(i + 1) % cfg.pool.length];
+
+      // 2-Wave battles on Stages 31–50!
+      const isTwoWave = i >= 31;
+      const enemies = isTwoWave
+        ? [e1, e2]
+        : isFinalBoss
+          ? [e1, cfg.bossId, e2]
+          : isMiniBoss
+            ? [e1, cfg.miniBossId, e2]
+            : i <= 10
+              ? [e1, e2]
+              : [e1, e2, e3];
+
+      const wave2Enemies = isTwoWave
+        ? (isFinalBoss ? [e1, cfg.bossId, e2] : isMiniBoss ? [e1, cfg.miniBossId, e2] : [e2, e3, e1])
+        : null;
+
+      // Balanced first-clear rewards
+      const firstGold = Math.round((12 + cfg.baseGold * 0.35 + i * 0.9) * (isBoss ? 1.6 : 1));
+      const firstGems = Math.round((6 + cfg.baseGems * 0.3 + Math.floor(i * 0.25)) * (isBoss ? 1.8 : 1));
+      const firstCandy = isFinalBoss ? 5 : isMiniBoss ? 3 : (i % 5 === 0 ? 2 : 1);
+
+      const labelSuffix = isFinalBoss
+        ? cfg.bossTitle
         : isMiniBoss
-          ? [e1, cfg.miniBossId]
-          : i <= 5
-            ? [e1]
-            : [e1, e2];
+          ? `${arc.label} (Mini-Boss)`
+          : isSpiralReview
+            ? `${arc.label} (Spiral Review)`
+            : arc.label;
 
       stages.push({
         id: `${cfg.id}_${i}`,
-        name: isFinalBoss ? `50. ${cfg.bossTitle}` : isMiniBoss ? `${i}. ${arc.label} (Mini-Boss)` : `${i}. ${arc.label}`,
+        stageNum: i,
+        name: `${i}. ${labelSuffix}`,
         isBoss,
+        isSpiralReview,
+        trainingWheels: (i % 5 === 1 || i % 5 === 2),
+        conceptTip: (i % 5 === 1 && arc.tip) ? { title: arc.label, text: arc.tip } : null,
+        recLevel,
+        waves: isTwoWave ? 2 : 1,
         bossSprite: isFinalBoss ? cfg.bossId : isMiniBoss ? cfg.miniBossId : null,
         bossBanter: isFinalBoss ? cfg.bossBanter : isMiniBoss ? `Stage ${i} Checkpoint! Show me what you learned in ${arc.label}!` : null,
-        topics: arc.topics,
-        tier,
+        topics: stageTopics,
+        tier: microLevel,
         enemyScale,
         enemies,
+        wave2Enemies,
         rewards: {
-          gold: Math.round((cfg.baseGold + i * 2.5) * (isBoss ? 1.5 : 1)),
-          gems: Math.round((cfg.baseGems + Math.floor(i * 0.8)) * (isBoss ? 1.6 : 1)),
-          xpCandy: isFinalBoss ? 10 : isMiniBoss ? 5 : (i % 5 === 0 ? 3 : 2),
+          gold: firstGold,
+          gems: firstGems,
+          xpCandy: firstCandy,
+        },
+        repeatRewards: {
+          gold: Math.max(6, Math.round(firstGold * 0.42)),
+          gems: isBoss ? 5 : 2,
+          xpCandy: isBoss ? 2 : 1,
         },
       });
     }
@@ -320,15 +402,15 @@
         baseGold: 55,
         baseGems: 25,
         arcs: [
-          { label: '2x–5x Glade', topics: ['mul_tables'] },
-          { label: '2x–5x Practice', topics: ['mul_tables'] },
-          { label: '4x–9x Woods', topics: ['mul_tables'] },
-          { label: '4x–9x Deep Woods', topics: ['mul_tables'] },
-          { label: '10x–12x Canopy', topics: ['mul_tables'] },
-          { label: 'Division Basics', topics: ['div_basic'] },
-          { label: 'Division Hollow', topics: ['div_basic'] },
-          { label: 'Missing Numbers', topics: ['missing_num'] },
-          { label: 'Mul & Div Mix', topics: ['mul_tables', 'div_basic'] },
+          { label: '2× & 10× Tables', topics: ['mul_2_10'], tip: '2× means double the number (2 × 6 = 6 + 6 = 12). For 10×, just add a 0 at the end (10 × 6 = 60)!' },
+          { label: '5× Table Glade', topics: ['mul_5'], tip: '5× Trick: Skip-count by 5s (5, 10, 15, 20...). Every 5× answer ends in 5 or 0!' },
+          { label: '3× & 4× Woods', topics: ['mul_3_4'], tip: '4× Trick: Double the number TWICE! Example: 4 × 6 → double 6 is 12 → double 12 is 24!' },
+          { label: 'Easy Tables Mix', topics: ['mul_2_10', 'mul_5', 'mul_3_4'] },
+          { label: '9× Table Trick', topics: ['mul_9'], tip: '9× Trick: Multiply by 10, then subtract the number once! Example: 9 × 6 = 60 - 6 = 54!' },
+          { label: '6×, 7× & 8× Woods', topics: ['mul_6_7_8'], tip: 'Split Trick: Break hard tables into 5× plus the rest! Example: 7 × 6 = (5 × 6) + (2 × 6) = 30 + 12 = 42!' },
+          { label: '11× & 12× Canopy', topics: ['mul_11_12'], tip: '12× Trick: Do 10× plus 2×! Example: 12 × 4 = 40 + 8 = 48!' },
+          { label: 'Division Basics', topics: ['div_basic'], tip: 'Division is sharing equally into baskets! Think backwards: 3 × ? = 12 means 12 ÷ 3 = 4!' },
+          { label: 'Missing Numbers', topics: ['missing_num', 'div_basic'] },
           { label: 'Forest Mastery', topics: ['mul_tables', 'div_basic', 'missing_num'] },
         ],
       }),
@@ -350,12 +432,12 @@
         baseGold: 80,
         baseGems: 32,
         arcs: [
-          { label: 'Pizza Fractions', topics: ['fraction_compare'] },
-          { label: 'Comparing Slices', topics: ['fraction_compare'] },
-          { label: 'Halves & Quarters', topics: ['fraction_of_num'] },
-          { label: 'Parts of Numbers', topics: ['fraction_of_num'] },
-          { label: 'Fraction Mix', topics: ['fraction_compare', 'fraction_of_num'] },
-          { label: 'Clock Pier', topics: ['tell_time'] },
+          { label: 'Read Fractions', topics: ['fraction_id'], tip: 'Top number = shaded slices. Bottom number = total equal slices in the whole bar!' },
+          { label: 'Comparing Slices', topics: ['fraction_compare'], tip: 'Compare the shaded pixel bars—the fraction with more shaded length is BIGGER!' },
+          { label: 'Halves & Quarters', topics: ['fraction_of_num'], tip: 'To find 1/2 of a number, divide by 2! To find 1/4, divide by 4!' },
+          { label: 'Parts of Numbers', topics: ['fraction_of_num'], tip: 'Two steps: Divide by the bottom number, then multiply by the top number!' },
+          { label: 'Fraction Mix', topics: ['fraction_id', 'fraction_compare', 'fraction_of_num'] },
+          { label: 'Clock Pier', topics: ['tell_time'], tip: 'Short red hand = Hour. Long dark hand = Minutes (count by 5s around the clock)!' },
           { label: 'Treasure Coins', topics: ['money_count'] },
           { label: 'Sea Stories', topics: ['word_problem'] },
           { label: 'Tidal Gauntlet', topics: ['fraction_compare', 'fraction_of_num', 'tell_time'] },
@@ -380,12 +462,12 @@
         baseGold: 105,
         baseGems: 40,
         arcs: [
-          { label: 'Small Perimeter', topics: ['perimeter_rect'] },
+          { label: 'Small Perimeter', topics: ['perimeter_rect'], tip: 'Perimeter = the FENCE around the outside! Add all 4 sides: top + bottom + left + right.' },
           { label: 'Ridge Perimeter', topics: ['perimeter_rect'] },
-          { label: 'Small Area', topics: ['area_rect'] },
+          { label: 'Small Area', topics: ['area_rect'], tip: 'Area = the TILES inside the rectangle! Multiply width × height.' },
           { label: 'Cliff Area', topics: ['area_rect'] },
           { label: 'Perimeter & Area', topics: ['perimeter_rect', 'area_rect'] },
-          { label: 'Multi-Digit Easy', topics: ['multi_ops'] },
+          { label: 'Multi-Digit Easy', topics: ['multi_ops'], tip: 'Tip: Use the ✏️ Pad button to write vertical addition or subtraction with your finger!' },
           { label: 'Multi-Digit Pro', topics: ['multi_ops'] },
           { label: 'Critter Stories', topics: ['word_problem'] },
           { label: 'Alpine Mix', topics: ['perimeter_rect', 'area_rect', 'multi_ops'] },
@@ -410,9 +492,9 @@
         baseGold: 135,
         baseGems: 50,
         arcs: [
-          { label: 'Percent Basics', topics: ['percent_basic'] },
+          { label: 'Percent Basics', topics: ['percent_basic'], tip: '10% Trick: Drop a 0 (10% of 80 = 8). 50% = Half! 25% = Half of half!' },
           { label: 'Percent Mastery', topics: ['percent_basic'] },
-          { label: 'Order of Ops I', topics: ['order_ops'] },
+          { label: 'Order of Ops I', topics: ['order_ops'], tip: 'Golden Rule: Always MULTIPLY before you ADD! Solve the [ × ] part first!' },
           { label: 'Order of Ops II', topics: ['order_ops'] },
           { label: 'Percent & Ops', topics: ['percent_basic', 'order_ops'] },
           { label: 'Story Vault', topics: ['word_problem'] },
@@ -425,11 +507,12 @@
     },
   ];
 
-  function getCritterStats(critterId, level = 1, stars = 1, relicId = null, synergy = null) {
+  function getCritterStats(critterId, level = 1, stars = 1, relicId = null, synergy = null, shiny = false) {
     const base = CRITTERS[critterId];
     if (!base) return null;
-    const lvlScale = 1 + (level - 1) * 0.14;
-    const starScale = 1 + (stars - 1) * 0.22;
+    const lvlScale = 1 + (level - 1) * 0.12;
+    const starScale = 1 + (stars - 1) * 0.2;
+    const shinyMult = shiny ? 1.1 : 1;
     const relic = relicId ? RELICS[relicId] : null;
     const hpMult = synergy ? synergy.hpMult : 1;
     const atkMult = synergy ? synergy.atkMult : 1;
@@ -438,10 +521,11 @@
       ...base,
       level,
       stars,
+      shiny: !!shiny,
       evolved: stars >= 3,
       relicId,
-      maxHp: Math.round((base.baseHp * lvlScale * starScale + (relic ? relic.hpBonus : 0)) * hpMult),
-      atk: Math.round((base.baseAtk * lvlScale * starScale + (relic ? relic.atkBonus : 0)) * atkMult),
+      maxHp: Math.round((base.baseHp * lvlScale * starScale * shinyMult + (relic ? relic.hpBonus : 0)) * hpMult),
+      atk: Math.round((base.baseAtk * lvlScale * starScale * shinyMult + (relic ? relic.atkBonus : 0)) * atkMult),
     };
   }
 
@@ -453,10 +537,14 @@
     SHOP_ITEMS,
     DAILY_QUESTS,
     ACHIEVEMENTS,
+    COLLECTION_MILESTONES,
+    CHECKIN_REWARDS,
+    FUSION_RECIPES,
     ENEMIES,
     REGIONS,
     getElementMultiplier,
     getCritterStats,
+    getLevelUpCost,
     computeSquadSynergies,
     rollSummonCritter,
   };

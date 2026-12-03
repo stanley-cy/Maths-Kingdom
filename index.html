@@ -10,6 +10,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Critter Quest" />
   <meta name="theme-color" content="#1a1626" />
+  <link rel="manifest" href="manifest.json" />
   <link rel="apple-touch-icon" href="assets/app-icon.png" />
   <link rel="icon" type="image/png" href="assets/app-icon.png" />
   <title>Critter Quest: Math Kingdom</title>
@@ -40,7 +41,7 @@
           <span id="hud-candy">0</span>
         </div>
         <button id="btn-guide" class="pixel-btn btn-icon" title="How to Play">?</button>
-        <button id="btn-settings" class="pixel-btn btn-icon" title="Profiles & Report">⚙️</button>
+        <button id="btn-settings" class="pixel-btn btn-icon" title="Profiles, Backup & Report">⚙️</button>
         <button id="btn-music" class="pixel-btn btn-icon" title="Toggle Music">🎵</button>
         <button id="btn-mute" class="pixel-btn btn-icon" title="Toggle SFX">🔊</button>
       </div>
@@ -54,37 +55,72 @@
         <div id="selected-stage-bar" class="selected-stage-bar pixel-panel"></div>
       </section>
 
-      <!-- Critters & Squad View -->
+      <!-- Critters, Milestones & Squad View -->
       <section id="view-squad" class="view">
         <div class="section-header pixel-panel">
           <div>
             <h2>Active Squad (Max 3)</h2>
-            <p class="muted">Tap a critter to add/remove, equip Relics, or Star-Up to 3★!</p>
+            <p class="muted">Level up, equip Relics, Star-Up to 3★, or hunt ✨ Shiny Critters!</p>
           </div>
           <div class="stats-badge" id="roster-count-badge">3 / 200</div>
         </div>
+        <div id="milestones-bar" class="milestones-bar pixel-panel"></div>
         <div id="synergy-bar" class="synergy-bar pixel-panel"></div>
         <div id="active-squad-bar" class="squad-bar pixel-panel"></div>
         <div id="roster-filter-bar" class="chapter-tabs"></div>
         <div id="roster-grid" class="roster-grid"></div>
       </section>
 
-      <!-- Summon Portal View -->
+      <!-- Critter Camp / Pixel Sanctuary View -->
+      <section id="view-camp" class="view">
+        <div class="section-header pixel-panel">
+          <div>
+            <h2>🏕️ Critter Sanctuary</h2>
+            <p class="muted">Your critters live here & gather resources while you rest!</p>
+          </div>
+          <button id="btn-camp-collect" class="pixel-btn btn-primary btn-small">Collect All!</button>
+        </div>
+        <div id="camp-yard" class="camp-yard pixel-panel"></div>
+        <div id="camp-stations" class="camp-stations"></div>
+      </section>
+
+      <!-- Summon Portal & Fusion Lab View -->
       <section id="view-summon" class="view">
-        <div class="summon-stage pixel-panel">
+        <div class="chapter-tabs" style="justify-content:center;">
+          <button id="subtab-portal" class="pixel-btn btn-small active">✨ Summon Portal</button>
+          <button id="subtab-fusion" class="pixel-btn btn-small">⚗️ Fusion Lab</button>
+        </div>
+
+        <!-- Summon Portal Panel -->
+        <div id="panel-portal" class="summon-stage pixel-panel">
           <h2>Pixel Summon Portal</h2>
-          <p class="muted">200 Critters! Common (48%) • Rare (30%) • Epic (15%) • Legendary (5%) • Mythic (2%)</p>
+          <p class="muted">Common 64% • Rare 24% • Epic 9% • Legendary 2.5% • Mythic 0.5% • ✨ Shiny 5%</p>
+          <div id="pity-bar" class="pity-bar"></div>
           <div id="summon-showcase" class="summon-showcase">
             <div class="portal-orb">✨</div>
-            <p id="summon-result-text">Ready to summon! 10× Pull guarantees at least one Rare+!</p>
+            <p id="summon-result-text">10× Pull guarantees Epic+! Every 50 pulls guarantees Legendary/Mythic!</p>
           </div>
           <div class="summon-buttons">
             <button id="btn-summon-one" class="pixel-btn btn-primary btn-large">
-              1× Summon (50 ◆)
+              1× Summon (60 ◆)
             </button>
             <button id="btn-summon-ten" class="pixel-btn btn-gold btn-large">
-              10× Summon (450 ◆)
+              10× Summon (550 ◆)
             </button>
+          </div>
+        </div>
+
+        <!-- Fusion Lab Panel -->
+        <div id="panel-fusion" class="summon-stage pixel-panel hidden">
+          <h2>⚗️ Critter Fusion Lab</h2>
+          <p class="muted">Recycle extra duplicate shards into Universal Shards & fuse guaranteed rare critters!</p>
+          <div class="fusion-header-row">
+            <div class="stats-badge">Universal Shards: <strong id="hud-ushards">0</strong> ✨</div>
+            <button id="btn-recycle-shards" class="pixel-btn btn-small btn-gold">♻️ Recycle Extra Shards</button>
+          </div>
+          <div id="fusion-recipes" class="fusion-grid"></div>
+          <div id="fusion-result" class="summon-showcase" style="min-height:110px;">
+            <p class="muted">Choose a recipe above to fuse a guaranteed critter (boosted ✨ Shiny chance!)</p>
           </div>
         </div>
       </section>
@@ -102,8 +138,17 @@
         <div id="shop-toast" class="shop-toast hidden"></div>
       </section>
 
-      <!-- Daily Quests, Mistake Journal & Achievements View -->
+      <!-- Daily Check-In, Quests, Mistake Journal & Achievements View -->
       <section id="view-quests" class="view">
+        <div class="section-header pixel-panel">
+          <div>
+            <h2>📅 7-Day Daily Check-In</h2>
+            <p class="muted">Check in every day for rewards! Streak: <strong id="checkin-streak">0</strong> days</p>
+          </div>
+          <button id="btn-claim-checkin" class="pixel-btn btn-primary btn-small">Claim Today!</button>
+        </div>
+        <div id="checkin-calendar" class="checkin-grid"></div>
+
         <div class="section-header pixel-panel">
           <div>
             <h2>Daily Math Quests</h2>
@@ -115,7 +160,7 @@
         <div class="section-header pixel-panel">
           <div>
             <h2>Mistake Journal</h2>
-            <p class="muted">Re-solve missed questions to earn +10 ◆ Gems each!</p>
+            <p class="muted">Re-solve missed questions to earn +8 ◆ Gems each!</p>
           </div>
           <div class="stats-badge" id="mistake-count-badge">0 to review</div>
         </div>
@@ -131,16 +176,27 @@
         <div id="achievements-list" class="achievements-grid"></div>
       </section>
 
-      <!-- Parent/Teacher Progress Report & Save Slots View (opened via ⚙️) -->
+      <!-- Parent/Teacher Progress Report, Save Slots & Backup View -->
       <section id="view-report" class="view">
         <div class="section-header pixel-panel">
           <div>
-            <h2>Save Slots & Progress Report</h2>
-            <p class="muted">Switch hero profiles or check topic accuracy.</p>
+            <h2>Save Slots & Backup</h2>
+            <p class="muted">Switch hero profiles or export/import save backups.</p>
           </div>
           <button id="btn-close-report" class="pixel-btn btn-small btn-primary">← Back</button>
         </div>
         <div id="save-slots-grid" class="slots-grid"></div>
+
+        <div class="pixel-panel backup-panel">
+          <div style="font-weight:700;margin-bottom:6px;">💾 Save Backup (JSON Export / Import)</div>
+          <div class="critter-actions">
+            <button id="btn-export-save" class="pixel-btn btn-small btn-primary">📤 Download Backup</button>
+            <button id="btn-copy-save" class="pixel-btn btn-small">📋 Copy Save Code</button>
+            <button id="btn-import-save" class="pixel-btn btn-small btn-gold">📥 Import Save Code</button>
+          </div>
+          <p id="backup-status" class="muted" style="margin-top:6px;"></p>
+        </div>
+
         <div class="section-header pixel-panel">
           <div>
             <h2>Topic Accuracy Report</h2>
@@ -190,7 +246,9 @@
           <div id="math-challenge" class="math-challenge hidden">
             <div class="math-header">
               <span id="math-topic-pill" class="topic-pill">Addition</span>
-              <span id="math-move-label" class="muted">Powering up Attack...</span>
+              <span id="math-move-label" class="muted">Powering up...</span>
+              <button id="btn-math-hint" class="pixel-btn btn-small">💡 Hint</button>
+              <button id="btn-scratchpad" class="pixel-btn btn-small btn-gold">✏️ Pad</button>
             </div>
             <div id="math-prompt" class="math-prompt">5 + 3 = ?</div>
             <div id="math-visual-aid"></div>
@@ -223,13 +281,17 @@
       </section>
     </main>
 
-    <!-- Thumb-Friendly Bottom Tab Bar -->
+    <!-- Thumb-Friendly 6-Tab Bottom Bar -->
     <nav id="main-nav" class="bottom-nav">
       <button class="pixel-btn nav-btn active" data-tab="map">
         <span class="nav-ico">🗺️</span><span>Map</span>
       </button>
       <button class="pixel-btn nav-btn" data-tab="squad">
-        <span class="nav-ico">🐾</span><span>Critters</span>
+        <span class="nav-ico">🐾</span><span>Squad</span>
+      </button>
+      <button class="pixel-btn nav-btn" data-tab="camp">
+        <span class="nav-ico">🏕️</span><span>Camp</span>
+        <span id="badge-camp" class="nav-dot hidden">!</span>
       </button>
       <button class="pixel-btn nav-btn" data-tab="summon">
         <span class="nav-ico">✨</span><span>Summon</span>
@@ -244,16 +306,20 @@
       </button>
     </nav>
 
-    <!-- Stage Picker Modal (for 50 stages per region) -->
-    <div id="stage-picker-modal" class="modal hidden">
-      <div class="modal-card pixel-panel" style="max-width:500px;">
+    <!-- Finger-Drawable Scratchpad Modal -->
+    <div id="scratchpad-modal" class="modal hidden">
+      <div class="modal-card pixel-panel" style="max-width:460px;">
         <div class="modal-head-row">
-          <h2 id="picker-region-title" style="font-size:14px;">Select Stage</h2>
-          <button id="btn-close-picker" class="pixel-btn btn-small btn-danger">✕</button>
+          <h2 style="font-size:13px;">✏️ Math Scratchpad</h2>
+          <button id="btn-close-pad" class="pixel-btn btn-small btn-primary">Done ✓</button>
         </div>
-        <div id="chapter-tabs" class="chapter-tabs"></div>
-        <div id="region-stage-trail" class="region-stage-trail"></div>
-        <p class="muted" style="font-size:12px;">Clear each stage to unlock the next one!</p>
+        <div id="pad-question-preview" class="pad-question-preview"></div>
+        <canvas id="scratchpad-canvas" width="400" height="240" class="scratchpad-canvas"></canvas>
+        <div class="critter-actions" style="justify-content:center;">
+          <button id="btn-pad-pen" class="pixel-btn btn-small btn-gold">✏️ Pen</button>
+          <button id="btn-pad-erase" class="pixel-btn btn-small">🧽 Eraser</button>
+          <button id="btn-pad-clear" class="pixel-btn btn-small btn-danger">🗑️ Clear</button>
+        </div>
       </div>
     </div>
 
@@ -265,11 +331,20 @@
           <button id="btn-close-guide" class="pixel-btn btn-small btn-danger">✕</button>
         </div>
         <div class="guide-list">
-          <p><strong>1. Pick a Stage:</strong> Tap any region on the Map, or tap <strong>🗼 Math Tower</strong> for endless floors!</p>
-          <p><strong>2. Solve Math to Fight:</strong> Answer quickly or build a <strong>3+ Combo</strong> for Critical Hits!</p>
-          <p><strong>3. Elements:</strong> 🔥 Fire beats 🌿 Nature • 🌿 Nature beats 💧 Water • 💧 Water beats 🔥 Fire.</p>
-          <p><strong>4. Collect & Evolve:</strong> Spend <strong>◆ Gems</strong> in Summon, level up with <strong>★ Candies</strong>, and reach <strong>3★</strong> for Golden Evolution!</p>
+          <p><strong>1. Adventure Map:</strong> Scroll through 250 stages across 5 biomes. Clear each stage to unlock the next!</p>
+          <p><strong>2. Status Effects:</strong> 🔥 Fire skills Burn • 💧 Water skills can Freeze • 🌿 Nature lowers enemy DEF • ⭐ Star boosts squad ATK!</p>
+          <p><strong>3. Scratchpad & Hints:</strong> Tap <strong>✏️ Pad</strong> to write rough work with your finger, or <strong>💡 Hint</strong> for a clue.</p>
+          <p><strong>4. Camp & Fusion:</strong> Collect idle rewards in <strong>🏕️ Camp</strong> and fuse shards in <strong>⚗️ Fusion Lab</strong> to hunt ✨ Shiny critters!</p>
         </div>
+      </div>
+    </div>
+
+    <!-- Math Trick Concept Tip Modal -->
+    <div id="concept-tip-modal" class="modal hidden">
+      <div class="modal-card pixel-panel" style="max-width:420px;">
+        <h2 id="concept-tip-title" style="font-size:15px;">💡 Math Trick!</h2>
+        <p id="concept-tip-text" class="concept-tip-text"></p>
+        <button id="btn-concept-tip-go" class="pixel-btn btn-primary btn-large">Got it! Let's Battle! ⚔️</button>
       </div>
     </div>
 
